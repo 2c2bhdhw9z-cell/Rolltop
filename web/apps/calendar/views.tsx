@@ -92,7 +92,7 @@ export function MonthView({ days, month, selected, compact, weekNumbers, ...p }:
         {compact ? null : list.filter((x) => !hidden(x)).map((x) => {
           const i = x.item; const bar = long(i); const t = !i.allDay && i.kind !== 'task';
           return <Chip key={i.key} item={i} p={p} onPointerDown={drag(i)} className={cx(bar ? 'is-bar' : 'is-line', i.day < week[x.a] && 'goes-left', i.endDay > week[x.b] && 'goes-right')} style={{ left: `calc(${(x.a / 7) * 100}% + 3px)`, width: `calc(${((x.b - x.a + 1) / 7) * 100}% - 7px)`, top: 28 + x.lane * LANE }}>
-            <TaskBox item={i} />{t && !bar ? <time>{sayTime(i.start)}</time> : null}<b>{i.title || 'New event'}</b>{i.repeats ? <Icon name="repeat" size={12} /> : null}
+            <TaskBox item={i} />{t && !bar ? <time>{sayTime(i.start)}</time> : null}<b>{i.title || 'New event'}</b>{i.repeats && bar ? <Icon name="repeat" size={12} /> : null}
           </Chip>;
         })}
       </div>
@@ -129,7 +129,7 @@ function dayLayout(items: Item[], day: string): Seg[] {
 }
 export function WeekView({ days, zone2, workDay, ...p }: ViewProps & { days: string[]; zone2: string; workDay: [number, number] }) {
   const cols = useRef<HTMLDivElement>(null); const strip = useRef<HTMLDivElement>(null); const scroll = useRef<HTMLDivElement>(null); const [ghost, setGhost] = useState<Item | null>(null); const z = here(); const n = days.length;
-  const shown = ghost ? [...p.items.filter((i) => i.key !== ghost.key), { ...ghost, kind: 'draft' as const }] : p.items; const top = lanes(shown.filter(long), days); const nowWall = R.wallOf(p.now, z); const first = days[0];
+  const shown = ghost ? [...p.items.filter((i) => i.key !== ghost.key), { ...ghost, kind: 'draft' as const }] : p.items; const top = lanes(shown.filter(long), days); const rows = Math.max(1, top.count, ghost ? lanes(p.items.filter(long), days).count : 0); const nowWall = R.wallOf(p.now, z); const first = days[0];
   useLayoutEffect(() => { const s = scroll.current!; const today = days.includes(p.today); s.scrollTop = px(today && nowWall.min > 14 * 60 ? Math.min(nowWall.min - 180, DAYMIN) : 7.4 * 60); }, []);
   useEffect(() => { scroll.current?.querySelector<HTMLElement>('[data-draft]')?.scrollIntoView({ block: 'nearest' }); }, [p.items.find((i) => i.kind === 'draft')?.start]);
   /** Minutes since 1970 on the wall clock under the pointer. */
@@ -159,7 +159,7 @@ export function WeekView({ days, zone2, workDay, ...p }: ViewProps & { days: str
   return (
     <div className={cx('cal-week', other && 'has-two')}>
       <div className="cal-whead"><div className="cal-gutter">{other ? <><small>{zoneName(other)}</small><small>{zoneName(z)}</small></> : null}</div><div className="cal-days" style={grid}>{days.map((d) => <button type="button" key={d} className={cx(d === p.today && 'is-today', d < p.today && 'is-past')} aria-label={`Open ${nameDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}`} onClick={() => p.onDay(`open:${d}`)}><span>{nameDay(d, { weekday: n === 1 ? 'long' : 'short' })}</span><b>{Number(d.slice(8))}</b></button>)}</div></div>
-      <div className="cal-allday"><div className="cal-gutter"><small>All day</small></div><div ref={strip} className="cal-strip" style={{ height: Math.max(1, top.count) * 24 + 6 }} onPointerDown={createDay} onContextMenu={(e) => { e.preventDefault(); const d = R.dayKeyOf(at(e.clientX, 0).n); p.onEmptyMenu(e, { allDay: true, day: d }); }}>
+      <div className="cal-allday"><div className="cal-gutter"><small>All day</small></div><div ref={strip} className="cal-strip" style={{ height: rows * 24 + 6 }} onPointerDown={createDay} onContextMenu={(e) => { e.preventDefault(); const d = R.dayKeyOf(at(e.clientX, 0).n); p.onEmptyMenu(e, { allDay: true, day: d }); }}>
         {days.map((d, c) => <i key={d} style={{ left: `${(c / n) * 100}%` }} />)}
         {top.list.map((x) => <Chip key={x.item.key} item={x.item} p={p} onPointerDown={drag(x.item)} className={cx('is-bar', x.item.day < days[x.a] && 'goes-left', x.item.endDay > days[x.b] && 'goes-right')} style={{ left: `calc(${(x.a / n) * 100}% + 2px)`, width: `calc(${((x.b - x.a + 1) / n) * 100}% - 5px)`, top: 3 + x.lane * 24 }}><TaskBox item={x.item} /><b>{x.item.title || 'New event'}</b>{x.item.repeats ? <Icon name="repeat" size={12} /> : null}</Chip>)}
       </div></div>
@@ -172,7 +172,7 @@ export function WeekView({ days, zone2, workDay, ...p }: ViewProps & { days: str
               {dayLayout(shown, d).map((s) => {
                 const tall = px(s.bottom - s.top); const i = s.item;
                 return <Chip key={i.key} item={i} p={p} first={s.first} onPointerDown={drag(i)} className={cx('is-block', !s.first && 'goes-up', !s.last && 'goes-down', tall < 38 && 'is-short', i.key === ghost?.key && 'is-ghost')} style={{ top: px(s.top), height: tall - 2, left: `calc(${(s.col / s.cols) * 100}% + 1px)`, width: `calc(${(s.span / s.cols) * 100}% - ${s.col + s.span === s.cols ? 7 : 3}px)` }}>
-                  {s.first && i.kind === 'event' ? <span className="cal-grip is-top" onPointerDown={drag(i, 'start')} /> : null}<b>{i.title || 'New event'}</b><time>{tall < 38 ? sayTime(i.start) : `${sayTime(i.start)} to ${sayTime(i.end)}`}</time>{i.place && tall > 56 ? <small>{i.place}</small> : null}{i.repeats && tall > 30 && s.cols < 3 ? <Icon name="repeat" size={12} /> : null}{s.last && i.kind === 'event' ? <span className="cal-grip" onPointerDown={drag(i, 'end')} /> : null}
+                  {s.first && tall >= 38 && i.kind === 'event' ? <span className="cal-grip is-top" onPointerDown={drag(i, 'start')} /> : null}<b style={tall < 38 ? undefined : { WebkitLineClamp: Math.max(1, Math.floor((tall - 26 - (i.place && tall > 56 ? 17 : 0)) / 17)) }}>{i.title || 'New event'}</b><time>{tall < 38 || (s.cols > 1 && n > 1) ? sayTime(i.start) : `${sayTime(i.start)} to ${sayTime(i.end)}`}</time>{i.place && tall > 56 ? <small>{i.place}</small> : null}{i.repeats && tall > 30 && s.cols < 3 ? <Icon name="repeat" size={12} /> : null}{s.last && i.kind === 'event' ? <span className="cal-grip" onPointerDown={drag(i, 'end')} /> : null}
                 </Chip>;
               })}
               {c === today ? <span className="cal-now" style={{ top: px(nowWall.min) }} /> : null}

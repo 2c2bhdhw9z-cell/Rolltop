@@ -24,21 +24,21 @@ export default function Calendar({ win, args }: AppProps) {
   const [weekStart, setWeekStart] = useSetting<0 | 1>('calendar.weekStart', useMemo(localeStart, [])); const [weekends, setWeekends] = useSetting('calendar.weekends', true); const [weekNumbers, setWeekNumbers] = useSetting('calendar.weekNumbers', false); const [showTasks, setShowTasks] = useSetting('calendar.tasks', true); const [zone2, setZone2] = useSetting('calendar.zone2', ''); const [length, setLength] = useSetting('calendar.length', 60); const [remind, setRemind] = useSetting<number[]>('calendar.remind', [10]); const [remindDay, setRemindDay] = useSetting<number[]>('calendar.remindAllDay', []); const [zone, setZone] = useSetting('calendar.zone', ''); const [lastCal, setLastCal] = useSetting('calendar.last', ''); const [hours] = useSetting<[string, string]>('calendar.hours', ['08:00', '18:00']);
   useEffect(() => { if (zone !== here()) setZone(here()); }, [zone]);
   const cursor: string = R.isDay(win.state.day) ? win.state.day : today; const goTo = useCallback((d: string) => win.setState({ day: d === todayKey() ? null : d }), [win]); const setView = (v: View) => { win.setState({ view: v }); setSavedView(v); };
-  const narrow = win.width < 620; const small = win.width < 860;
+  const narrow = win.width < 620; const room = win.width - (win.width < 820 ? 0 : 248); const small = room < 925;
   const [draft, setDraftState] = useState<Draft | null>(() => (win.state.draft?.was ? win.state.draft : null)); const [open, setOpen] = useState(!!draft); const cur = useRef<Draft | null>(draft); const [q, setQ] = useState(''); const [find, setFind] = useState(false); const [ahead, setAhead] = useState(60);
   const [calDlg, setCalDlg] = useState<Partial<Rec<Cal>> | null>(null); const [incoming, setIncoming] = useState<Incoming | null>(null); const [free, setFree] = useState(false); const [zoneDlg, setZoneDlg] = useState(false);
   const setDraft = useCallback((d: Draft | null) => { cur.current = d; setDraftState(d); win.setState({ draft: d }); }, [win]);
   const calendar = cals.some((c) => c.id === lastCal) ? lastCal : cals[0].id;
 
   // ---- the form: closing it keeps what was typed
-  const closing = useRef<Promise<boolean>>(Promise.resolve(true)); const closedAt = useRef(0);
+  const closing = useRef<Promise<boolean>>(Promise.resolve(true)); const saving = useRef<Draft | null>(null); const closedAt = useRef(0);
   const finish = useCallback((how: 'save' | 'leave'): Promise<boolean> => {
-    const d = cur.current; if (!d) return Promise.resolve(true); closedAt.current = performance.now(); setOpen(false);
+    const d = cur.current; if (!d) return Promise.resolve(true); if (saving.current === d) return closing.current; saving.current = d; closedAt.current = performance.now(); setOpen(false);
     const p = (async () => {
       const words = d.title.trim() || d.note.trim() || d.place.trim(); if (!d.id && how === 'leave' && !words) { setDraft(null); return true; }
       const isNew = !d.id || !eventById(d.id); const r = await saveDraft(d, 'change', isNew ? `Added ${d.title.trim() || 'the event'}, ${sayWhen(spanOf(d), d.allDay)}` : undefined);
       if (r === 'back') { setOpen(true); return false; } if (isNew || r === 'saved') setLastCal(d.calendar); if (cur.current === d) setDraft(null); return true;
-    })(); closing.current = p; return p;
+    })().finally(() => { saving.current = null; }); closing.current = p; return p;
   }, [setDraft, setLastCal]);
   const show = useCallback(async (d: Draft) => { if (cur.current && !(await finish('leave'))) return; await closing.current; setDraft(d); setOpen(true); }, [finish, setDraft]);
   const start = useCallback((p: NewAt & { title?: string }) => { show(newDraft({ calendar, ...p })); }, [calendar, show]);
@@ -118,7 +118,7 @@ export default function Calendar({ win, args }: AppProps) {
         <div className="cal-main">
           <Toolbar label="Calendar" className="cal-bar">
             <SplitButton label="Calendars and quick add" /><Button onClick={() => goTo(today)} disabled={isNow && cursor === today}>Today</Button><span className="cal-nav"><IconButton icon="chevron-left" label="Earlier" onClick={() => go(-1)} /><IconButton icon="chevron-right" label="Later" onClick={() => go(1)} /></span>
-            <h1>{title}{view === 'week' && !small ? <small>Week {weekNo(days[Math.min(3, days.length - 1)])}</small> : null}</h1><Spacer />
+            <h1>{title}{view === 'week' && room > 1010 ? <small>Week {weekNo(days[Math.min(3, days.length - 1)])}</small> : null}</h1><Spacer />
             {find || searching ? <div ref={findBox} className="cal-find"><SearchField value={q} onChange={setQ} placeholder="Find an event" onBlur={() => { if (!q) setFind(false); }} /></div> : <IconButton icon="search" label="Find an event" keys="mod+f" onClick={() => { setFind(true); setTimeout(() => findBox.current?.querySelector('input')?.focus()); }} />}
             {small ? <Select label="View" hideLabel value={view} onChange={setView} options={VIEWS.map((v) => (v.value === 'week' && narrow ? { ...v, label: '3 days' } : v))} /> : <Segmented label="View" value={view} onChange={setView} options={VIEWS} />}
             <Menu align="end" trigger={<IconButton icon="more" label="More" />} items={options} />
@@ -133,7 +133,7 @@ export default function Calendar({ win, args }: AppProps) {
           </div>
         </div>} />
       {draft && open && box ? <Popover open onOpenChange={(v) => { if (!v) finish('leave'); }} side={view === 'agenda' || view === 'year' || (narrow && view !== 'day') ? 'bottom' : 'right'} align="start" width={368} label={draft.id ? 'Event' : 'New event'} className="app-calendar cal-pop" trigger={<span className="cal-anchor" style={box} />}>
-        <Editor d={draft} set={setDraft} cals={cals} weekStart={weekStart} onSave={() => finish('save')} onDelete={() => { if (draft.id) drop(draft.id, draft.on!); else { const d = draft; setOpen(false); closedAt.current = performance.now(); setDraft(null); if (d.title || d.note || d.place) os.toast('Discarded', { action: { label: 'Undo', run: () => show(d) } }); } }} onMore={draft.id ? more(draft.id, draft.on!) as any : []} />
+        <Editor d={draft} set={setDraft} cals={cals} weekStart={weekStart} onSave={() => finish('save')} onDelete={() => { if (draft.id) { setOpen(false); closedAt.current = performance.now(); drop(draft.id, draft.on!).then(() => { if (cur.current) setOpen(true); }); } else { const d = draft; setOpen(false); closedAt.current = performance.now(); setDraft(null); if (d.title || d.note || d.place) os.toast('Discarded', { action: { label: 'Undo', run: () => show(d) } }); } }} onMore={draft.id ? more(draft.id, draft.on!) as any : []} />
       </Popover> : null}
       {calDlg ? <CalDialog cal={calDlg} order={cals.length} count={evs.filter((e) => e.calendar === calDlg.id).length} onClose={() => setCalDlg(null)} /> : null}
       {incoming ? <ImportDialog inc={incoming} cals={cals} onClose={() => setIncoming(null)} onDone={goTo} /> : null}

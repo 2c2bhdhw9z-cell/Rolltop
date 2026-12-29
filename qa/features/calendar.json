@@ -1,0 +1,200 @@
+[
+ {
+  "part": "Calendar",
+  "feature": "Add an event in words",
+  "how": "type \"Lunch with Ana on Friday 12:30\" in Add in words (left side); under it you see how it is understood; Enter adds it and shows that day",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Several days in words",
+  "how": "type \"Holiday 3-10 Jan\" in Add in words and press Enter; a bar runs over all eight days",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "New event with a sensible time",
+  "how": "click New event in the evening: it offers the next half hour today, never a time that has passed; type a title and press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Draw an event",
+  "how": "choose Week, press the mouse on an empty hour and pull down; the form opens with exactly that time",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Draw several days",
+  "how": "choose Month and drag from one empty day to another; type a title, press Enter: an all-day bar covers them",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Move an event",
+  "how": "choose Week and drag an event to another day or hour; a note at the bottom says where it went, with Undo",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Make an event longer",
+  "how": "choose Week and pull the lower or upper edge of an event",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "All day or not by dragging",
+  "how": "choose Week and drag an event up into the All day row, or an all-day event down onto an hour",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Move with the keyboard",
+  "how": "click an event, press Escape, then Alt with an arrow key: up and down move it by 15 minutes, left and right by a day; Delete removes it",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Events over midnight",
+  "how": "set Ends to an earlier time than Starts, for example 22:00 and 02:00: the end day moves to the next day and the week view shows it in both days",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Overlapping events",
+  "how": "put three events at the same time in Week: they stand side by side and each uses the free room next to it",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Repeating events",
+  "how": "open an event, choose under Repeats for example Every month on the last Friday, and under Ends After this many; go to later months with the arrow",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Your own repeat rule",
+  "how": "under Repeats choose Another rule: every 2 weeks on Monday and Thursday, or the last weekday of the month; the rule is written out in words",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "The 31st in short months",
+  "how": "make an event on the 31st that repeats every month on the 31st: in February it is on the last day",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Change one or all of a series",
+  "how": "drag one day of a repeating event: it asks Only this one, This and all later ones, or All of them",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Undo and do again",
+  "how": "after any change press Ctrl+Z; Ctrl+Shift+Z does it again; a deleted series comes back whole",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Nothing typed is lost",
+  "how": "start an event, type a title and press Escape or click beside the form: it is kept; reload while typing: the form comes back with the text",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Reminders",
+  "how": "open an event, click the button under Remind me and choose one or more times; the bell rings then, also when Calendar is closed, and clicking the notice opens the event",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Several calendars",
+  "how": "click + next to Calendars, give a name and colour; untick a calendar to hide its events; its menu has Edit, Show only this one and Delete",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Colour of one event",
+  "how": "open an event and click the coloured square next to Calendar",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Time zone of an event",
+  "how": "open an event, click Berlin time (your own zone), search New York: the form says when that is here, and repeats keep New York's clock when it changes",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Second time zone",
+  "how": "open the menu with three dots (More), Second time zone, choose a city: Week shows its hours next to yours",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Day, Week, Month, Year and Agenda",
+  "how": "use the switch at the top or the keys D, W, M, Y and A; T goes to today, the left and right arrow keys turn the page",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Year at a glance",
+  "how": "choose Year: busier days are darker; click a day to open it or a month name to see the month",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "More than fits in a day",
+  "how": "put six events on one day in Month and click \"3 more\": all of them are listed",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Find an event",
+  "how": "press Ctrl+F, type part of a title, place or note, accents do not matter; coming and past ones are listed; click one to open it",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Find free time",
+  "how": "open the menu with three dots (More), Find free time: choose the length and hours; click a gap to plan something, or Copy as text for a letter",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Import .ics",
+  "how": "open the menu with three dots (More), Import events, or drop an .ics file on the window: see what is in it, choose the calendar, Add; the same file again brings events up to date and does not double them",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Export .ics",
+  "how": "open the menu with three dots (More), Export, All calendars or one of them, then Save to Files or Download to this computer; one event: right-click it, Export as .ics",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Print",
+  "how": "open the menu with three dots (More), Print: month and week come as a table on a wide page, day and agenda as a list",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Tasks with a date",
+  "how": "give a task a date in Tasks: it stands in Calendar on that day; click it to open it; Tasks with a date at the left hides them",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Tie an event to something",
+  "how": "open a saved event, click + next to Tied to and choose a file, task or person; the tie shows on both",
+  "status": "built"
+ },
+ {
+  "part": "Calendar",
+  "feature": "Calendar on a narrow window",
+  "how": "make the window as narrow as it goes: Month shows dots with the chosen day's list below, Week becomes 3 days, calendars slide in with the button at the left",
+  "status": "built"
+ }
+]
