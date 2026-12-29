@@ -26,13 +26,13 @@ export interface MenuAction {
 }
 export interface MenuHeading { heading: string }
 /** `false`, `null` and `undefined` are skipped, so `isOwner && {...}` works. */
-export type MenuItem = MenuAction | MenuHeading | '-' | false | null | undefined;
+export type MenuItem = MenuAction | MenuHeading | '-' | false | null | undefined | '';
 export type MenuItems = MenuItem[];
 
 const isAction = (i: MenuItem): i is MenuAction => !!i && i !== '-' && 'label' in i;
 
 /** Drops empty entries and dividers with nothing before or after them. */
-function tidy(items: MenuItems): Exclude<MenuItem, false | null | undefined>[] {
+function tidy(items: MenuItems): Exclude<MenuItem, false | null | undefined | ''>[] {
   const out: Exclude<MenuItem, false | null | undefined>[] = [];
   for (const it of items) {
     if (!it) continue;
