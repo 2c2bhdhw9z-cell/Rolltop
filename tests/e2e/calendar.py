@@ -79,7 +79,12 @@ with desk(apps=['calendar']) as d:
         w.locator('.cal-cell[data-day="2027-02-10"] .cal-num').click(); p.wait_for_timeout(300); check('a day number opens the day', w.locator('.cal-col').count() == 1); view('Week'); show(8); c = chip('Many 0').first.bounding_box(); s = w.locator('.cal-strip').bounding_box(); drag((c['x'] + 20, c['y'] + 6), (c['x'] + 20, s['y'] + 8)); check('dragged up to all day', evs()['Many 0']['allDay'] is True, evs()['Many 0']); c = chip('Many 0').first.bounding_box(); drag((c['x'] + 20, c['y'] + 6), at(3, 9.1)); e = evs()['Many 0']; check('and down again', e['allDay'] is False and e['day'] == '2027-02-11' and e['start'] == 1802332800000, e)
         B('More').click(); p.get_by_role('menuitem', name='Second time zone').click(); p.keyboard.type('tokyo'); p.keyboard.press('Enter'); p.wait_for_timeout(300); check('second time zone', 'Tokyo' in w.locator('.cal-whead').inner_text() and '17:00' in w.locator('.cal-scroll > .cal-gutter').inner_text()); check('task shown', w.get_by_role('button', name='Task: Water plants').count() == 1)
         d.api('POST', 'records/calendar.events', {'items': [{'id': 'rr', 'title': 'Bell', 'allDay': False, 'start': 1, 'end': 2, 'day': '1970-01-01', 'endDay': '1970-01-01', 'zone': 'Europe/Berlin', 'calendar': 'main', 'remind': [10]}]}); check('reminders wait on the server', any('Many 2' in r['title'] for r in d.api('GET', 'reminders')['reminders']) or datetime.datetime.now() < datetime.datetime(2027, 1, 5))
-        d.size(800, 760); p.wait_for_timeout(300); bar = w.locator('.cal-bar').bounding_box(); check('one line of tools at 800', bar['height'] < 60, bar); d.shot('calendar-800'); d.size(1300, 820)
+        for _ in range(12):
+            if not p.locator('.rt-toast').count(): break
+            p.locator('.rt-toast button').last.click(); p.wait_for_timeout(250)
+        for size in (800, 640):
+            d.resize_window(w, size, 660); real = w.bounding_box()['width']; fits = w.locator('.cal-main').evaluate('e=>e.scrollWidth<=e.clientWidth+1'); bar = w.locator('.cal-bar').bounding_box(); check(f'fits {size}', abs(real - size) < 6 and fits and bar['height'] < 60, (real, bar, fits)); d.shot(f'calendar-{size}')
+        d.resize_window(w, 1180, 690)
     def ics():
         n = d.put_file('/Documents', 'team.ics', 'BEGIN:VCALENDAR\r\nX-WR-CALNAME:Team\r\nBEGIN:VEVENT\r\nUID:x1\r\nSUMMARY:Standup\r\nDTSTART;TZID=America/New_York:20270104T090000\r\nDTEND;TZID=America/New_York:20270104T091500\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;COUNT=6\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n')
         for i in range(2):

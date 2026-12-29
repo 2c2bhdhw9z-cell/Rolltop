@@ -129,7 +129,7 @@
 .app-calendar .has-two .cal-scroll > .cal-gutter small:first-child { opacity: .85; }
 .app-calendar .cal-gutter em { position: absolute; right: 0; transform: translateY(-50%); font-style: normal; font-weight: 600; background: var(--brass); color: var(--on-brass); padding: 0 6px; border-radius: 3px 0 0 3px; line-height: 18px; z-index: 3; }
 .app-calendar .cal-cols { flex: 1; display: grid; position: relative; min-width: 0; touch-action: pan-y; background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px); background-size: 100% var(--hour); background-position: 0 0; }
-.app-calendar .cal-col { position: relative; border-left: 1px solid var(--line); min-width: 0; }
+.app-calendar .cal-col { container: calcol / inline-size; position: relative; border-left: 1px solid var(--line); min-width: 0; }
 .app-calendar .cal-off { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--ink) 3.5%, transparent); pointer-events: none; }
 .app-calendar .cal-now { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: var(--brass); pointer-events: none; z-index: 3; }
 .app-calendar .cal-chip.is-block { flex-direction: column; align-items: stretch; gap: 0; padding: 3px 7px; line-height: 17px; background: color-mix(in srgb, var(--c) 20%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c) 60%, var(--paper)); border-bottom-width: 2px; }
@@ -141,6 +141,8 @@
 .app-calendar .cal-chip.is-block:hover { z-index: 2; background: color-mix(in srgb, var(--c) 28%, var(--paper)); }
 .app-calendar .cal-chip.goes-up { border-top-style: dashed; border-top-left-radius: 0; border-top-right-radius: 0; } .app-calendar .cal-chip.goes-down { border-bottom-style: dashed; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .app-calendar .cal-grip { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; } .app-calendar .cal-grip.is-top { top: 0; bottom: auto; }
+
+@container calcol (max-width: 112px) { .app-calendar .cal-chip.is-short time, .app-calendar .cal-till { display: none; } }
 
 /* year */
 .app-calendar .cal-year { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 22px 26px; padding: 18px 20px; align-content: start; }

@@ -122,7 +122,7 @@ export default function Calendar({ win, args }: AppProps) {
             {find || searching ? <div ref={findBox} className="cal-find"><SearchField value={q} onChange={setQ} placeholder="Find an event" onBlur={() => { if (!q) setFind(false); }} /></div> : <IconButton icon="search" label="Find an event" keys="mod+f" onClick={() => { setFind(true); setTimeout(() => findBox.current?.querySelector('input')?.focus()); }} />}
             {small ? <Select label="View" hideLabel value={view} onChange={setView} options={VIEWS.map((v) => (v.value === 'week' && narrow ? { ...v, label: '3 days' } : v))} /> : <Segmented label="View" value={view} onChange={setView} options={VIEWS} />}
             <Menu align="end" trigger={<IconButton icon="more" label="More" />} items={options} />
-            {narrow ? <IconButton icon="plus" label="New event" variant="primary" className="cal-newbtn" onClick={() => start({ day: cursor === today ? undefined : cursor })} /> : <Button variant="primary" icon="plus" className="cal-newbtn" onClick={() => start({ day: cursor === today ? undefined : cursor })}>New event</Button>}
+            {room < 720 ? <IconButton icon="plus" label="New event" variant="primary" className="cal-newbtn" onClick={() => start({ day: cursor === today ? undefined : cursor })} /> : <Button variant="primary" icon="plus" className="cal-newbtn" onClick={() => start({ day: cursor === today ? undefined : cursor })}>New event</Button>}
           </Toolbar>
           <div className="cal-body">
             {searching ? <Results q={q} evs={evs} cals={cals} onPick={(i) => { goTo(i.day); setQ(''); setFind(false); setTimeout(() => openItem(i), 60); }} />
