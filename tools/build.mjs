@@ -55,6 +55,8 @@ let html = readFileSync(join(root, 'web/index.html'), 'utf8');
 html = html.replace('<!--css-->', main[1].cssBundle ? `<link rel="stylesheet" href="${url(main[1].cssBundle)}">` : '').replace('<!--js-->', `<script type="module" src="${url(main[0])}"></script>`);
 writeFileSync(join(tmp, 'index.html'), html);
 if (existsSync(join(root, 'web/public'))) cpSync(join(root, 'web/public'), tmp, { recursive: true });
+// Tables, fonts and decoders that pdf.js fetches when a PDF needs them.
+if (ids.includes('reader')) for (const d of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) { const from = join(root, 'node_modules/pdfjs-dist', d); if (existsSync(from)) cpSync(from, join(tmp, 'pdfjs', d), { recursive: true }); }
 rmSync(out, { recursive: true, force: true }); renameSync(tmp, out);
 console.log(`Built ${ids.length} apps${left.length ? ` (left out: ${left.join(', ')})` : ''}`);
 if (left.length && process.argv.includes('--strict')) process.exit(1);

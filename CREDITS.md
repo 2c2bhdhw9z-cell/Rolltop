@@ -16,5 +16,6 @@ Everything not named here was written for Rolltop by its team of agents.
 | [markdown-it](https://github.com/markdown-it/markdown-it) | reading Markdown in Write | MIT |
 | [fflate](https://github.com/101arrowz/fflate) | zip packing for Word files and compact saving | MIT |
 | [Source Serif 4](https://github.com/adobe-fonts/source-serif), [EB Garamond](https://github.com/octaviopardo/EBGaramond12), [Courier Prime](https://quoteunquoteapps.com/courierprime/), [Caveat](https://github.com/googlefonts/caveat) through Fontsource | document fonts in Write | OFL-1.1 |
+| [Literata](https://github.com/googlefonts/literata) through Fontsource | book text in Reader | OFL-1.1 |
 
 The icons, the synthesiser sounds, the card and chess drawings and all sample content are our own.
