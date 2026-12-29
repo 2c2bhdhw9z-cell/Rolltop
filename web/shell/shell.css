@@ -32,7 +32,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .rt-offline { position: relative; z-index: 690; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 7px 12px; background: var(--brass); color: #1a1204; font-weight: 600; }
 
 /* the desk surface */
-.rt-surface { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.rt-surface { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
 .rt-blotter { position: absolute; inset: 0; display: grid; place-items: center; }
 /* leather corners of the blotting pad */
 .rt-blotter > i { position: absolute; width: 46px; height: 46px; background: color-mix(in srgb, var(--cabinet) 82%, var(--desk)); clip-path: polygon(0 0, 100% 0, 0 100%); }
@@ -53,7 +53,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .rt-window-tab::after { content: ''; position: absolute; left: 100%; bottom: 0; width: 12px; height: 30px; background: var(--paper); clip-path: polygon(0 0, 100% 100%, 0 100%); margin-left: -5px; }
 .rt-window-tab h2 { font: 600 1.07rem/1 var(--font-slab); margin: 0; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt-window-tools { display: flex; align-self: stretch; padding-right: 3px; } .rt-window-tools button { width: 34px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 4px; margin: 3px 0; opacity: 0.92; } .rt-window-tools button:hover { background: color-mix(in srgb, currentColor 18%, transparent); opacity: 1; }
-.rt-window-body { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 0 0 3px 3px; container-type: size; container-name: window; }
+.rt-window-body { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; border-radius: 0 0 3px 3px; container-type: size; container-name: window; }
 .rt-window-app { position: absolute; inset: 0; display: flex; flex-direction: column; } .rt-window-app > * { flex: 1; min-height: 0; }
 .rt-window.is-moving .rt-window-body { pointer-events: none; } .rt-window.is-moving { will-change: transform; }
 .rt-window.is-full, .rt-window.is-full .rt-window-head { border-radius: 0; } .is-narrow .rt-window-head { display: none; }
