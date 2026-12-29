@@ -1,0 +1,160 @@
+/* Post: sheets of letter paper on a blotter. The stamp says when a letter was sent. */
+.app-post { height: 100%; min-height: 0; background: var(--paper); }
+.app-post-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.app-post .post-main { display: flex; height: 100%; min-height: 0; min-width: 0; }
+.app-post .post-new { padding: 2px 4px 8px; }
+.app-post .post-side-say { margin: 0; padding: 2px 12px; font-size: var(--t-13); color: var(--ink-2); }
+.app-post .post-drop { border-radius: var(--r-ctl); }
+.app-post .post-drop.is-over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* the list */
+.app-post .post-list { display: flex; flex-direction: column; flex: 0 0 330px; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--paper); }
+.app-post.is-two .post-list { flex-basis: 292px; }
+.app-post.is-one .post-list { flex: 1 1 0; border-right: 0; }
+.app-post .post-head { display: flex; align-items: center; gap: 2px; flex: none; min-height: 48px; padding: 6px 8px 2px 14px; }
+.app-post:not(.is-three) .post-head { padding-left: 8px; }
+.app-post .post-head h1 { min-width: 0; padding: 0 4px; font-size: var(--t-20); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-post .post-chosen { padding-left: 6px; white-space: nowrap; }
+.app-post .post-search { position: relative; flex: none; padding: 4px 12px 10px; border-bottom: 1px solid var(--line); }
+.app-post:not(.is-three) .post-search { padding: 4px 8px 8px; }
+.app-post .post-ops { position: absolute; z-index: 20; top: calc(100% - 6px); left: 12px; right: 12px; padding: 6px; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-3); }
+.app-post .post-ops p { margin: 2px 8px 4px; font-size: var(--t-13); color: var(--ink-2); }
+.app-post .post-ops button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 28px; padding: 3px 8px; border-radius: 3px; text-align: left; font-size: var(--t-13); }
+.app-post .post-ops button:hover { background: var(--accent-soft); }
+.app-post .post-ops code { flex: none; width: 88px; font-family: var(--font-mono); color: var(--accent); }
+.app-post .post-ops span { color: var(--ink-2); }
+.app-post .post-lines { flex: 1 1 0; min-height: 0; }
+.app-post .post-older { flex: none; margin: 6px 12px; }
+.app-post .post-lines [role='option'] { padding: 0; border-bottom: 1px solid var(--line); }
+.app-post .post-line { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 11px; align-content: center; width: 100%; height: 100%; padding: 0 12px 0 14px; }
+.app-post:not(.is-three) .post-line { padding: 0 10px; }
+.app-post .post-line.is-chosen { background: var(--accent-soft); }
+.app-post .post-pick { position: relative; grid-row: 1 / 4; align-self: center; width: 32px; height: 32px; cursor: pointer; }
+.app-post .post-check { position: absolute; inset: 5px; display: grid; place-items: center; border: 1.5px solid var(--ink-2); border-radius: 4px; background: var(--field); opacity: 0; }
+.app-post .post-check[aria-checked='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.app-post .post-pick:hover .post-check, .app-post .is-chosen .post-check { opacity: 1; }
+.app-post .post-pick:hover .rk-avatar, .app-post .is-chosen .rk-avatar { opacity: 0; }
+.app-post .post-line-who { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.app-post .post-line-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.app-post .post-line-who small { flex: none; padding: 0 5px; border: 1px solid var(--line-2); border-radius: 3px; font-size: var(--t-12); line-height: 1.35; color: var(--ink-2); }
+.app-post .post-new-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brass); }
+.app-post .post-line time { font-size: var(--t-12); color: var(--ink-2); align-self: center; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.app-post .post-line-what { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.app-post .post-line-what b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.app-post .is-unread .post-line-who b, .app-post .is-unread .post-line-what b { font-weight: 680; }
+.app-post .post-line-what .app-post-dot { width: 8px; height: 8px; }
+.app-post .post-line-signs { display: flex; align-items: center; justify-content: flex-end; gap: 4px; color: var(--ink-2); }
+.app-post .post-star { display: grid; place-items: center; width: 22px; height: 20px; margin-right: -4px; border-radius: 3px; color: var(--ink-2); opacity: .55; }
+.app-post .post-star:hover { opacity: 1; background: var(--paper-3); }
+.app-post .post-star.is-on { color: var(--brass); opacity: 1; }
+.app-post .post-line-say { grid-column: 2 / 4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-13); color: var(--ink-2); }
+.app-post .post-line-say em { font-style: normal; color: var(--bad); }
+
+/* the blotter with the letters on it */
+.app-post .post-page { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; background: var(--paper-2); }
+.app-post .post-bar { display: flex; align-items: center; gap: 2px; flex: none; min-height: 48px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.app-post.is-one .post-bar { padding: 6px; }
+.app-post .post-bar h2 { padding: 0 6px; font-size: var(--t-16); }
+.app-post .post-scroll { flex: 1 1 0; min-height: 0; overflow: auto; outline: none; }
+.app-post .post-thread { display: flex; flex-direction: column; gap: 10px; max-width: 800px; margin: 0 auto; padding: 18px 22px 34px; }
+.app-post.is-one .post-thread { padding: 12px 8px 24px; }
+.app-post .post-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 0 2px 2px; }
+.app-post .post-title h1 { min-width: 0; margin-right: 6px; font-size: var(--t-26); overflow-wrap: anywhere; }
+.app-post.is-one .post-title h1 { font-size: var(--t-20); }
+.app-post .post-sheet { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-paper); box-shadow: var(--shadow-1); }
+.app-post article.post-sheet { padding: 18px 26px 22px; }
+.app-post.is-one article.post-sheet { padding: 14px 14px 18px; }
+.app-post article.is-new { box-shadow: inset 3px 0 0 var(--brass), var(--shadow-1); }
+.app-post .post-folded { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 14px; text-align: left; }
+.app-post .post-folded:hover { background: var(--paper-3); }
+.app-post .post-folded b { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.app-post .post-folded > span:not(.rk-avatar) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.app-post .post-folded time { flex: none; font-size: var(--t-13); color: var(--ink-2); }
+.app-post article header { display: flex; align-items: flex-start; gap: 12px; min-height: 58px; margin-bottom: 12px; }
+.app-post .post-from { flex: none; border-radius: 50%; }
+.app-post .post-who { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.app-post .post-who b { max-width: 100%; overflow-wrap: anywhere; font-size: var(--t-16); font-weight: 600; line-height: 1.3; }
+.app-post .post-toline { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-13); color: var(--ink-2); text-align: left; border-radius: 2px; }
+.app-post .post-toline.is-all { white-space: normal; }
+.app-post .post-date { font-size: var(--t-13); color: var(--ink-2); }
+.app-post .post-mark { flex: none; width: 118px; height: 64px; margin: -6px -8px 0 0; transform: rotate(-5deg); opacity: .82; font-family: var(--font-slab); }
+.app-post.is-one .post-mark { width: 92px; height: 50px; }
+.app-post .post-held { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 8px 8px 8px 12px; border: 1px solid color-mix(in srgb, var(--brass) 55%, var(--line)); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--brass) 12%, var(--paper)); }
+.app-post .post-held > span { flex: 1 1 120px; font-variant-numeric: tabular-nums; }
+.app-post .post-answers { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+
+/* the text of a letter, the same while writing and reading; also in the dialogs, which lie outside of .app-post */
+.post-text { font-size: var(--t-16); line-height: 1.55; overflow-wrap: anywhere; color: var(--ink); }
+.post-text > * { margin: 0 0 .7em; }
+.post-text > :last-child { margin-bottom: 0; }
+.post-text p { min-height: 1.55em; }
+.post-text h3 { margin-top: .9em; font-size: 1.3em; } .post-text h4 { margin-top: .8em; font-size: 1.12em; } .post-text h5 { margin-top: .8em; font-size: 1em; }
+.post-text > :first-child { margin-top: 0; }
+.post-text :is(ul, ol) { padding-left: 1.6em; } .post-text ul { list-style: disc; } .post-text ol { list-style: decimal; } .post-text li > * { margin: 0 0 .2em; }
+.post-text blockquote { margin-inline: 0; padding: 1px 0 1px 14px; border-left: 3px solid var(--line-2); color: var(--ink-2); } .post-text blockquote > :last-child { margin-bottom: 0; }
+.post-text pre { padding: 10px 12px; overflow: auto; white-space: pre-wrap; border-radius: var(--r-paper); background: var(--paper-2); font: var(--t-14)/1.5 var(--font-mono); }
+.post-text :not(pre) > code { padding: 1px 4px; border-radius: 3px; background: var(--paper-3); font-family: var(--font-mono); font-size: .92em; }
+.post-text hr { margin: 1.1em 0; border: 0; border-top: 1px solid var(--line-2); }
+
+.app-post .post-enclosures { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.app-post .post-enc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.app-post .post-enc li { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 34px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper); }
+.app-post .post-compose .post-enc { padding: 0 20px 12px; }
+.app-post .post-compose .post-enc li { padding: 0 3px 0 10px; }
+.app-post .post-enc li > .rk-progress { width: 90px; margin-right: 8px; }
+.app-post .post-enc-open { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 32px; padding: 0 10px; border-radius: 4px; }
+.app-post .post-enc-open:hover { background: var(--paper-3); }
+.app-post .post-enc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.app-post .post-enc small { flex: none; color: var(--ink-2); }
+.app-post .post-pics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.app-post .post-pics button { border-radius: 3px; cursor: zoom-in; } .app-post .post-pics .is-big { cursor: zoom-out; flex-basis: 100%; }
+.app-post .post-pics img { display: block; max-width: 100%; max-height: 150px; border-radius: 3px; border: 1px solid var(--line); } .app-post .post-pics .is-big img { max-height: none; }
+
+/* writing: airmail paper */
+.app-post .post-compose { display: flex; flex-direction: column; min-height: 380px; padding-top: 6px; }
+.app-post .post-compose::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 2px 2px 0 0; background: repeating-linear-gradient(115deg, var(--tone-sky) 0 14px, var(--paper) 14px 22px, var(--tone-rose) 22px 36px, var(--paper) 36px 44px); }
+.app-post .post-to { display: flex; align-items: flex-start; gap: 6px; min-height: 40px; margin: 0 20px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.app-post.is-one .post-to { margin: 0 12px; }
+.app-post .post-to-label { flex: none; width: 74px; padding-top: 5px; color: var(--ink-2); }
+.app-post .post-to-line { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; cursor: text; }
+.app-post .post-to input { min-width: 40px; max-width: 100%; height: 28px; padding: 0 2px; border: 0; background: none; outline: none; }
+.app-post .post-to:focus-within { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+.app-post .post-to.is-bad { border-bottom-color: var(--bad); }
+.app-post .post-subject input { flex: 1 1 0; height: 30px; font-weight: 600; font-size: var(--t-16); }
+.app-post .post-person { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 28px; padding: 0 2px 0 4px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--paper-2); }
+.app-post .post-person > span:not(.rk-avatar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-post .post-person button { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; color: var(--ink-2); } .app-post .post-person button:hover { background: var(--paper-3); color: var(--ink); }
+.app-post .post-offers { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 260px; max-width: 100%; margin: 0; padding: 4px; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-3); }
+.app-post .post-offers li { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 9px; border-radius: 3px; cursor: pointer; } .app-post .post-offers li.is-at { background: var(--accent-soft); }
+.app-post .post-offers b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; } .app-post .post-offers small { margin-left: auto; color: var(--ink-2); white-space: nowrap; }
+.app-post .post-offer-group { display: grid; place-items: center; width: 24px; height: 24px; }
+.app-post :is(.post-to-bad, .post-nobody) { flex-basis: 100%; margin: 0; font-size: var(--t-13); color: var(--bad); } .app-post .post-nobody { padding: 6px 20px 0 100px; } .app-post.is-one .post-nobody { padding: 6px 12px 0; }
+.app-post .post-more { color: var(--ink-2); }
+:is(.app-post, .app-post-set) .post-pen { display: flex; flex-direction: column; flex: 1 0 auto; }
+:is(.app-post, .app-post-set) .post-tools { padding: 6px 16px 2px; border: 0; background: none; gap: 8px; min-height: 0; } .app-post.is-one .post-tools { padding: 6px 8px 0; }
+:is(.app-post, .app-post-set) .post-paper { display: flex; flex-direction: column; flex: 1 0 auto; padding: 10px 20px 16px; cursor: text; } .app-post.is-one .post-paper { padding: 10px 12px 14px; }
+:is(.app-post, .app-post-set) .ProseMirror { flex: 1 0 auto; min-height: 150px; outline: none; white-space: pre-wrap; white-space: break-spaces; word-wrap: break-word; }
+.ProseMirror.post-text .is-ghost::before { content: attr(data-ghost); float: left; height: 0; color: var(--ink-2); pointer-events: none; }
+.ProseMirror.post-text li { position: relative; }
+.app-post .post-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 14px 12px 20px; border-top: 1px solid var(--line); } .app-post.is-one .post-foot { padding: 8px; }
+.app-post .post-send { display: inline-flex; } .app-post .post-send > :first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; } .app-post .post-send > :last-child { margin-left: 1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.app-post .post-saved { font-size: var(--t-13); color: var(--ink-2); } .app-post .post-saved.is-bad { color: var(--bad); }
+.app-post .post-over { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px dashed var(--accent); border-radius: var(--r-paper); background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--accent); pointer-events: none; }
+
+/* dialogs */
+.app-post-later { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .app-post-later-say { margin: 12px 0 0; min-height: 2.9em; color: var(--ink-2); }
+.app-post-ties { padding: 4px; }
+.app-post-keys { display: grid; gap: 6px; margin: 0; } .app-post-keys > div { display: flex; gap: 14px; align-items: center; } .app-post-keys dt { width: 96px; } .app-post-keys dd { margin: 0; }
+.app-post-set { min-height: 300px; } .app-post-set .rk-tabs { margin-bottom: 14px; }
+.app-post-set .post-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app-post-set .post-rules { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.app-post-set .post-rules > .rk-empty { align-self: center; }
+.app-post-set fieldset { width: 100%; margin: 0; padding: 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--paper-2); } .app-post-set fieldset.is-off { opacity: .7; }
+.app-post-set .post-rule-if, .app-post-set .post-rule-then { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .app-post-set .post-rule-then { margin-top: 10px; gap: 8px 14px; }
+.app-post-set .post-rule-if > .rk-field:nth-of-type(2), .app-post-set .post-rule-if > span + * { flex: 1 1 140px; }
+.app-post-set fieldset > p { margin: 8px 0 0; font-size: var(--t-13); color: var(--ink-2); }
+.app-post-set .post-sign > p { margin: 0 0 10px; color: var(--ink-2); } .app-post-set .post-sign .post-pen { border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--field); } .app-post-set .post-sign .post-tools { padding: 6px 8px 0; } .app-post-set .post-sign .post-paper { padding: 8px 14px 12px; } .app-post-set .post-sign .ProseMirror { min-height: 100px; }
+.app-post-set .post-templates ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .app-post-set .post-templates li > div { display: flex; gap: 6px; } .app-post-set .post-templates li > div > :first-child { flex: 1; } .app-post-set .post-templates small { display: block; margin-top: 4px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) { .app-post .post-star { width: 32px; height: 32px; } }
+.app-post.is-one .post-saved:not(.is-bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app-post.is-one .post-compose .post-enc { padding: 0 12px 12px; }

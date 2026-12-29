@@ -38,7 +38,10 @@ const JOIN = 'SELECT b.id AS box, b.side, b.folder, b.back, b.read, b.starred, b
 const person = (id) => { const u = userById(id); return u ? { id: u.id, username: u.username, displayName: u.display_name, colour: u.colour } : { id, username: '', displayName: 'Somebody who left', colour: 'ink' }; };
 const list = (s) => { const v = json(s, []); return Array.isArray(v) ? v : []; };
 const filesOf = (letterId) => q('SELECT * FROM letter_files WHERE letter_id = ? ORDER BY rowid').all(letterId);
-const plain = (s) => s.replace(/```[\s\S]*?```/g, ' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^[>#\s*-]+/gm, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
+// Signs that were written on purpose (\*) stay, those of the formatting go.
+const keepSigns = (s) => s.replace(/\\([!-/:-@[-`{-~])/g, (_, c) => String.fromCharCode(0xe000 + c.charCodeAt(0))); const freeSigns = (s) => s.replace(/[\ue021-\ue07e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
+const plain = (s) => freeSigns(plainOut(keepSigns(s)));
+const plainOut = (s) => s.replace(/<(https?:[^>\s]+)>/g, '$1').replace(/```[\s\S]*?```/g, ' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^[>#\s*-]+/gm, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 
 /** What this person may see of the letter. Blind copies are known to the sender only. */
 function view(r, full) {
@@ -118,6 +121,20 @@ function matching(userId, query) {
   return (r) => { const who = [r.from_id, ...list(r.to_ids), ...list(r.cc_ids), ...(r.side === 'out' ? list(r.bcc_ids) : [])].map(nameFor).join(' '); return words.length > 0 && words.every((x) => x.n.has(r.n) || who.includes(x.w)); };
 }
 
+/** `from:ben to:"Ana Berg" subject:roses label:Garden has:file is:unread in:archive before:<ms> after:<ms>`: every one narrows the search. */
+const IN = { inbox: 'inbox', draft: 'drafts', drafts: 'drafts', outbox: 'outbox', sent: 'sent', archive: 'archive', trash: 'trash' };
+const IS = { unread: (r) => !r.read, read: (r) => !!r.read, starred: (r) => !!r.starred, draft: (r) => r.state === 'draft', sent: (r) => r.side === 'out' && r.state === 'sent', waiting: (r) => r.state === 'held' };
+function operators(query) {
+  const tests = []; let folder = null; const named = (ids, v) => ids.some((id) => { const u = userById(id); return !!u && fold(`${u.username} ${u.display_name}`).split(/\s+/).some((w, i, a) => a.slice(i).join(' ').startsWith(v)); });
+  const rest = query.replace(/(^|\s)(from|to|subject|label|has|is|in|before|after):("[^"]*"?|\S*)/gi, (_, sp, name, raw) => {
+    const v = fold(raw.replace(/"/g, '')).trim(); if (!v) return sp; const op = name.toLowerCase();
+    if (op === 'from') tests.push((r) => named([r.from_id], v)); else if (op === 'to') tests.push((r) => named([...list(r.to_ids), ...list(r.cc_ids), ...(r.side === 'out' ? list(r.bcc_ids) : [])], v)); else if (op === 'subject') tests.push((r) => fold(r.subject).includes(v)); else if (op === 'label') tests.push((r) => list(r.labels).some((l) => fold(l).startsWith(v)));
+    else if (op === 'has') tests.push(/^(file|files|attachment|enclosure|picture)s?$/.test(v) ? (r) => filesOf(r.id).some((f) => v.startsWith('picture') ? (f.mime || '').startsWith('image/') : true) : (r) => filesOf(r.id).some((f) => fold(f.name).includes(v))); else if (op === 'is') tests.push(Object.hasOwn(IS, v) ? IS[v] : () => false); else if (op === 'in') { if (Object.hasOwn(IN, v)) folder = IN[v]; else tests.push(() => false); }
+    else if (/^\d{8,}$/.test(v)) tests.push(op === 'before' ? (r) => r.at < Number(v) : (r) => r.at >= Number(v)); return sp;
+  }).trim();
+  return { rest, tests, folder };
+}
+
 export default function post(app) {
   const me = (ctx) => ctx.user.id;
   app.get('/api/post/folders', (ctx) => {
@@ -126,12 +143,12 @@ export default function post(app) {
     return { folders: FOLDERS.map((id) => ({ id, count: c[id]?.c || 0, unread: c[id]?.u || 0 })), labels: [...labels.values()].sort((a, b) => a.name.localeCompare(b.name)), starred: q("SELECT COUNT(*) c FROM letter_boxes WHERE user_id = ? AND starred = 1 AND folder <> 'trash'").get(me(ctx)).c, unread: c.inbox?.u || 0 };
   });
   app.get('/api/post/letters', (ctx) => {
-    const g = (k) => ctx.query.get(k); const limit = int(g('limit'), 50, 1, 200); const folder = g('folder'); const label = g('label'); const cond = ['b.user_id = ?']; const args = [me(ctx)]; if (folder && !FOLDERS.includes(folder)) fail(400, 'invalid', 'There is no such folder.');
+    const g = (k) => ctx.query.get(k); const limit = int(g('limit'), 50, 1, 200); const query = (g('q') || '').trim(); const ops = operators(query); const folder = ops.folder || g('folder'); const label = g('label'); const cond = ['b.user_id = ?']; const args = [me(ctx)]; if (folder && !FOLDERS.includes(folder)) fail(400, 'invalid', 'There is no such folder.');
     if (folder) { cond.push('b.folder = ?'); args.push(folder); } else cond.push("b.folder <> 'trash'"); if (g('starred')) cond.push('b.starred = 1'); if (g('unread')) cond.push('b.read = 0'); if (label) { cond.push('EXISTS (SELECT 1 FROM json_each(b.labels) j WHERE j.value = ?)'); args.push(label); }
     // `before` is the `next` of the last page: time and id, so that letters of the same moment are not lost.
     const cur = /^(\d+)-(.+)$/.exec(g('before') || ''); if (cur) { cond.push('(b.at < ? OR (b.at = ? AND b.id < ?))'); args.push(Number(cur[1]), Number(cur[1]), cur[2]); }
-    const sql = `${JOIN} WHERE ${cond.join(' AND ')} ORDER BY b.at DESC, b.id DESC`; const query = (g('q') || '').trim(); let rows;
-    if (query) { const fits = matching(me(ctx), query); rows = []; for (const r of q(sql).iterate(...args)) if (fits(r)) { rows.push(r); if (rows.length > limit) break; } } else rows = q(`${sql} LIMIT ?`).all(...args, limit + 1);
+    const sql = `${JOIN} WHERE ${cond.join(' AND ')} ORDER BY b.at DESC, b.id DESC`; let rows;
+    if (query) { const words = ops.rest ? matching(me(ctx), ops.rest) : () => ops.tests.length > 0 || !!ops.folder; const fits = (r) => ops.tests.every((t) => t(r)) && words(r); rows = []; for (const r of q(sql).iterate(...args)) if (fits(r)) { rows.push(r); if (rows.length > limit) break; } } else rows = q(`${sql} LIMIT ?`).all(...args, limit + 1);
     const more = rows.length > limit; rows = rows.slice(0, limit); const z = rows.at(-1);
     return { letters: rows.map((r) => ({ ...view(r), threadCount: q('SELECT COUNT(DISTINCT l.id) c FROM letters l JOIN letter_boxes b ON b.letter_id = l.id WHERE l.thread_id = ? AND b.user_id = ?').get(r.thread_id, me(ctx)).c })), more, next: more ? `${z.at}-${z.box}` : null };
   });

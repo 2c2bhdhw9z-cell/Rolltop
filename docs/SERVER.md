@@ -104,7 +104,7 @@ The page sends `live.send({ type: 'chat.typing', conversationId })` (others get 
 | Method, path (after `/post`) | Body | Answer |
 |---|---|---|
 | GET `/folders` | | `{ folders: [{ id, count, unread }], labels: [{ name, count, unread }], starred, unread }` |
-| GET `/letters?folder=&label=&starred=1&unread=1&q=&before=&limit=` | | `{ letters (with threadCount), more, next }`; give `next` as `before` |
+| GET `/letters?folder=&label=&starred=1&unread=1&q=&before=&limit=` | | `{ letters (with threadCount), more, next }`; give `next` as `before`. `q` knows `from: to: subject: label: has:file is:unread in:archive before:<ms> after:<ms>` |
 | GET `/letters/:id` | | `{ letter, thread }`, does not mark it read |
 | PATCH `/letters/:id` | `{ folder?, read?, starred?, labels? }`; folder `back` is where it was | `{ letter }` |
 | DELETE `/letters/:id` | | `{ gone }`: first into the Trash, from there for good |

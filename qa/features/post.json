@@ -1,0 +1,152 @@
+[
+ {
+  "part": "Post",
+  "feature": "Write a letter to somebody on this desk",
+  "how": "needs a second account; open Post, click 'New letter', type the first letters of the name in To and press Enter, write a subject and a text, click 'Send'; the other person gets it without a reload",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Take a letter back",
+  "how": "after 'Send' the letter says 'Leaves in 10 seconds'; click 'Take back' there or in the note at the bottom right: it is a draft again and the other person never gets it",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Unread number",
+  "how": "stay on another app while somebody writes to you: the Post pigeonhole shows the number of unread letters, also when Post is closed; it goes away when you have opened them",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Formatting while you write",
+  "how": "in the text type '**bold**', '# ' for a heading or '- ' for a list: it turns into formatting at once; the buttons above the text and Ctrl+B, Ctrl+I do the same",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Links in a letter",
+  "how": "select a word, click the 'Link' button and give an address; or select a word and paste an address over it",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Drafts are kept",
+  "how": "write half a letter, then click another place or reload the page: it is under 'Drafts' and opens where you left it",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Answers stay in one thread",
+  "how": "open a letter and click 'Answer'; the letters before stay above it, folded to one line; click a line to unfold it",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Answer with a quote",
+  "how": "select a sentence in a letter, then click 'Answer': the sentence stands quoted in your answer",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Answer everybody and pass on",
+  "how": "in a letter to several people click 'Answer everybody', or 'Pass on' to send it with its files to somebody else",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Copy and blind copy",
+  "how": "click 'Copy to' beside the To line; people in 'Blind copy' get the letter, and nobody else learns of them",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Enclose files",
+  "how": "click 'Enclose', 'From the cabinet...' or 'From this computer...', or drop a file from Files or your computer onto the letter; pictures are shown in the letter and grow with a click",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Keep a file you got",
+  "how": "click a file in a letter: 'Save and open', 'Save in Downloads' or 'Download to this computer'",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Reminder about a forgotten file",
+  "how": "write 'see the attached list' without a file and click 'Send': it asks first",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Send later",
+  "how": "click the small arrow beside 'Send' and choose 'Tomorrow morning' or 'Pick a day and time...'; the letter waits under 'Leaving soon', where you can 'Take back' or 'Send now'",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Labels",
+  "how": "open a letter, click the 'Labels' button, 'New label...'; the label shows in the list and in the side; drag letters onto it; right-click a label for its name and colour",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Several letters at once",
+  "how": "point at a picture in the list and tick it, hold Shift and tick another: all between are chosen; the buttons on top archive, mark, label or throw away all of them",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Archive and Trash with Undo",
+  "how": "click 'Archive' or 'Move to the Trash' in a letter, then 'Undo' in the note or Ctrl+Z",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Search with words like from: and has:file",
+  "how": "click the search line: a list shows what you can ask for; try 'from:ben', 'has:file', 'is:unread' or 'after:' with a day",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Rules",
+  "how": "click 'Rules and signature', 'Add a rule', fill in a name and choose a label or a star; the next letter from that person is sorted; 'Use on the letters in the inbox now' does it for the old ones",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Signature",
+  "how": "click 'Rules and signature', 'Signature', write one: it stands under every new letter",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Templates",
+  "how": "write a letter, click the stamp under it, 'Keep this letter as a template...'; in another new letter the stamp offers it",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Keys",
+  "how": "press ? in Post for the list; C writes a new letter, J and K go through the letters, R answers, E archives, S stars",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Print a letter or a whole thread",
+  "how": "open a letter, click 'More', then 'Print': only the letter is printed, on plain paper",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Make a task of a letter",
+  "how": "open a letter, click 'More', 'Make a task of this': Tasks opens with the line filled in",
+  "status": "built"
+ },
+ {
+  "part": "Post",
+  "feature": "Tie a letter to something",
+  "how": "open a letter, click the bow 'Tied to' and choose a file, a task or an event",
+  "status": "built"
+ }
+]

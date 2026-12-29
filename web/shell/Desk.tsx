@@ -12,6 +12,7 @@ import { Slats, useClock } from './Lid';
 import { useLook } from './look';
 import { startTracking } from './track';
 import { Tour } from './Tour';
+import { startTalk } from './talk';
 
 startTracking();
 let leaving = false;
@@ -39,7 +40,7 @@ export function Desk({ roll, fresh }: { roll?: boolean; fresh?: boolean }) {
     else if (c === 'mod+alt+v' && D.appById.has('carbon')) { e.preventDefault(); D.open('carbon', { quick: true, at: Date.now() }); }
     else if (c === 'mod+/' ) { e.preventDefault(); setPanel((p) => (p === 'keys' ? null : 'keys')); }
   }; window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true); }, []);
-  useEffect(() => live.on('desk.open', (m) => D.open(m.app, m.args)), []); useEffect(() => live.on('desk.lock', lock), []); // Settings asks for the lid this way
+  useEffect(startTalk, []); useEffect(() => live.on('desk.open', (m) => D.open(m.app, m.args)), []); useEffect(() => live.on('desk.lock', lock), []); // Settings asks for the lid this way
   for (const w of mine) if (!w.tucked) seen.current.add(w.id); // windows of other drawers start when their drawer is first opened
   const narrow = box.w > 0 && D.surface.narrow; const show = narrow && f ? [f.id] : mine.filter((w) => !w.tucked).map((w) => w.id);
   return <div className={`rt-desk${narrow ? ' is-narrow' : ''}`} data-finish>
