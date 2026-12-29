@@ -49,7 +49,7 @@
 .app-files .fi-body { position: relative; flex: 1; min-height: 0; display: flex; }
 .app-files .fi-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .app-files .fi-pane { position: relative; flex: 1; min-height: 0; overflow: auto; outline: none; user-select: none; -webkit-user-select: none; }
-.app-files .fi-pane:focus-visible { box-shadow: inset 0 0 0 2px var(--brass); }
+.app-files .fi-pane:focus-visible:not(:has(.is-at)) { box-shadow: inset 0 0 0 2px var(--brass); }
 .app-files .fi-pane.is-target { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .app-files .fi-all { position: relative; min-width: 100%; }
 .app-files .fi-none { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: auto; }
@@ -67,8 +67,7 @@
 .app-files .fi-row { position: absolute; left: 0; right: 0; display: grid; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .app-files .fi-row:hover, .app-files .fi-crow:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .app-files .fi-row.is-chosen, .app-files .fi-crow.is-chosen { background: var(--accent-soft); }
-.app-files .fi-pane:focus-visible .is-at, .app-files .fi-tile.is-at .fi-grab { outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -2px; }
-.app-files .fi-pane:not(:focus) .fi-tile.is-at .fi-grab { outline: none; }
+.app-files .fi-pane:focus-visible :is(.fi-row, .fi-crow).is-at, .app-files .fi-pane:focus-visible .fi-tile.is-at .fi-grab { outline: 2px solid var(--brass); outline-offset: -2px; }
 .app-files .is-over.fi-row, .app-files .is-over.fi-crow, .app-files .fi-tile.is-over .fi-grab { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .app-files .is-cut { opacity: .5; }
 .app-files .fi-cell { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; color: var(--ink-2); font-size: var(--t-13); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -119,7 +118,9 @@
 .app-files .fi-details > header h3 { flex: 1; min-width: 0; padding-top: 4px; overflow-wrap: anywhere; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .app-files .fi-peek { position: relative; display: block; width: 100%; height: 170px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-paper); background: var(--paper); text-align: left; }
 .app-files .fi-peek:hover { border-color: var(--accent); }
-.app-files .fi-peek > span { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.app-files .fi-peek > button { position: absolute; inset: 0; border-radius: inherit; }
+.app-files .fi-peek > button:focus-visible { outline-offset: -2px; }
+.app-files .fi-peek > div { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .app-files .fi-doing { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .app-files .fi-facts { margin: 0; display: grid; gap: 5px; font-size: var(--t-13); }
 .app-files .fi-facts > div { display: grid; grid-template-columns: 82px 1fr; gap: 8px; }

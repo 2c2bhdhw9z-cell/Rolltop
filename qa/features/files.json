@@ -1,0 +1,218 @@
+[
+ {
+  "part": "Files",
+  "feature": "New folder",
+  "how": "click New, then Folder, type a name and press Enter; the folder is in the list and in the tree on the left",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "New file in this folder",
+  "how": "click New, then Text file (or Markdown file, or Table (CSV)), type a name and press Enter; New also lists what the other apps can make",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Rename in place",
+  "how": "choose a file and press F2 (or right-click, Rename), type, Enter; only the name before the ending is selected. Escape keeps the old name and offers the typed one",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "A taken name can be corrected",
+  "how": "rename a file to a name that exists already; a message says so and the field stays open with what you typed",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "List, grid and columns",
+  "how": "click the three view buttons on the right above the list; the grid shows pictures as thumbnails and a slider for their size at the bottom",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Walk through columns with the arrow keys",
+  "how": "choose Columns, click a folder; its contents open in the next column, right arrow goes in, left arrow goes back",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Choose many",
+  "how": "Ctrl+click adds one, Shift+click takes everything between, Ctrl+A takes all; the bar at the bottom says how many and how large",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Rubber band",
+  "how": "press the mouse on empty paper or the blank part of a row and drag; everything the frame touches is chosen, Ctrl adds to what was chosen",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Drag to move",
+  "how": "drag a file onto a folder in the list, in the tree or in the path above; hold Ctrl to copy. The message at the bottom right has Undo",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Drag onto Starred, Trash or a tag",
+  "how": "drag a file onto Starred, Trash or a tag on the left; it gets the star or the tag, or goes to the Trash",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Upload files and folders",
+  "how": "click Upload, then Files or A whole folder; a list at the bottom shows progress for each file and can stop it",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Drop files from the computer",
+  "how": "drag files or folders from the computer into the window, or onto a folder",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Same name, one question",
+  "how": "upload or move something whose name is taken; choose Keep both, Replace the old one, or Leave this one out",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Cut, copy and paste",
+  "how": "Ctrl+C or Ctrl+X on a file, open another folder, Ctrl+V; also between two Files windows",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Paste a picture",
+  "how": "copy a picture on the computer, click into a folder and press Ctrl+V; it is saved there as a PNG file",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Duplicate",
+  "how": "choose a file and press Ctrl+D; a copy appears next to it and is chosen",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Undo",
+  "how": "move, rename or throw something away, click into the list and press Ctrl+Z; the last step is taken back, step by step",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Path you can type",
+  "how": "click the free space right of the path (or Ctrl+L), type /Wo and choose a suggestion with the arrow keys or Tab, press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Folders next door",
+  "how": "click the small arrow between two folders in the path; a menu lists the other folders at that place",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Back, forward, up",
+  "how": "open some folders, then use the arrows at the top left, Alt+Left, Alt+Right, or Backspace to go up; the folder you came from is chosen",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Search in names and text",
+  "how": "type a word that is written inside a file into Search names and text; the hit shows the sentence with the word marked. In a folder, switch between Everywhere and In this folder",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Sort",
+  "how": "click Name, Changed, Size or Kind above the list; click again to turn the order round",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Filter by kind",
+  "how": "click the funnel and choose Pictures; only pictures stay, the tag Pictures above the list takes the filter off",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Quick look",
+  "how": "choose a file and press Space; arrows left and right go through the folder, Escape closes. Shows pictures, text, Markdown, tables, PDF, sound, video, fonts and what is in a zip",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Details",
+  "how": "choose a file; the panel on the right shows a preview, kind, size, dates, tags, ties and earlier copies. Ctrl+I hides it",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Tags",
+  "how": "choose a file, type a word under Tags in the details and press Enter; the tag appears on the left and lists everything that has it",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Tie a file to something",
+  "how": "in the details click the plus next to Tied to, find another file or a task and choose it; it is listed on both sides",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Earlier copies",
+  "how": "choose a text file you changed before; under Earlier copies click Look to read an old one and Bring back to return to it",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Star and Lately",
+  "how": "right-click a file and choose Star, then open Starred on the left; Lately lists what was changed last",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Trash",
+  "how": "press Delete on a file, open Trash, choose it and click Put back; it returns to its folder. Empty the Trash asks first",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Download as zip",
+  "how": "choose several things or a folder and click the download arrow in the bottom bar; one zip file with everything arrives",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Unpack a zip",
+  "how": "right-click a zip file and choose Unpack here; a folder with its contents appears",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "What takes the room",
+  "how": "click the line at the bottom left (used, files); it shows the room by kind, earlier copies, the Trash and the largest files",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Open with",
+  "how": "double-click a file to open it in its app, or right-click it and use Open with to choose another",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Another window",
+  "how": "right-click a folder and choose Open in a new window, then drag files between the two windows",
+  "status": "built"
+ },
+ {
+  "part": "Files",
+  "feature": "Comes back where you were",
+  "how": "open a folder in columns view and reload the page; the same folder and view are there",
+  "status": "built"
+ }
+]

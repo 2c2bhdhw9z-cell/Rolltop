@@ -9,7 +9,7 @@ export type ColumnId = 'name' | 'in' | 'modifiedAt' | 'size' | 'kind' | 'trashed
 export interface PaneProps {
   items: FileNode[]; mode: PaneMode; label: string; columns?: ColumnId[]; sort?: SortBy; onSort?: (s: SortBy) => void;
   sel: ReadonlySet<string>; onSel: (ids: string[]) => void; onOpen: (n: FileNode, far?: boolean) => void; onMenu: (e: any, nodes: FileNode[]) => void; onLook?: () => void;
-  renaming?: string | null; onRename?: (n: FileNode, name: string | null) => void; cut?: ReadonlySet<string>;
+  renaming?: string | null; draft?: string; onRename?: (n: FileNode, name: string | null) => void; cut?: ReadonlySet<string>;
   /** Where things land that are dropped next to the items. */
   folderId?: string | null; onDropped?: (n: FileNode[]) => void;
   /** Bring this item into view; `n` grows for every new wish. */
@@ -31,18 +31,18 @@ export function NodeIcon({ node, size, thumb }: { node: FileNode; size: number; 
   if (thumb && !bad && isPicture(node) && node.size > 0 && node.size < 25e6) return <img className="fi-thumb" src={files.thumb(node)} alt="" loading="lazy" decoding="async" draggable={false} style={{ width: size, height: size }} onError={() => setBad(true)} />;
   return <Icon name={fileIcon(node)} size={size} className="fi-icon" style={{ color: `var(--tone-${TONE_OF[kindOf(node)]})` }} />;
 }
-function Rename({ node, done }: { node: FileNode; done: (name: string | null) => void }) {
-  const [v, set] = useState(node.name); const ref = useRef<HTMLTextAreaElement & HTMLInputElement>(null); const over = useRef(false); const end = (name: string | null) => { if (over.current) return; over.current = true; done(name); };
-  useLayoutEffect(() => { const i = ref.current!; i.focus({ preventScroll: true }); const dot = node.kind === 'file' ? node.name.lastIndexOf('.') : -1; i.setSelectionRange(0, dot > 0 ? dot : node.name.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+function Rename({ node, draft, done }: { node: FileNode; draft?: string; done: (name: string | null) => void }) {
+  const [v, set] = useState(draft || node.name); const ref = useRef<HTMLTextAreaElement & HTMLInputElement>(null); const over = useRef(false); const end = (name: string | null) => { if (over.current) return; over.current = true; done(name); };
+  useLayoutEffect(() => { const i = ref.current!; i.focus({ preventScroll: true }); const dot = node.kind === 'file' ? i.value.lastIndexOf('.') : -1; i.setSelectionRange(0, dot > 0 ? dot : i.value.length); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <input ref={ref} className="fi-rename" aria-label={`New name for ${node.name}`} value={v} spellCheck={false} onChange={(e) => set(e.target.value)} onBlur={() => end(v)} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}
     onKeyDown={(e) => { e.stopPropagation(); if (e.nativeEvent.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); end(v); } if (e.key === 'Escape') { e.preventDefault(); end(v === node.name ? null : `\u0000${v}`); } }} />;
 }
 
 export function Pane(p: PaneProps) {
   const uid = useId(); const { items, mode, sel, onSel } = p; const ref = useRef<HTMLDivElement>(null); const { width, height } = useSize(ref); const [at, setAt] = useState<string | null>(null); const anchor = useRef<string | null>(null); const typed = useRef({ text: '', at: 0 });
-  const [over, setOver] = useState<string | null>(null); const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null); const swallow = useRef(false); const spring = useRef<{ id: string; t: any } | null>(null);
+  const [over, setOverState] = useState<string | null>(null); const overNow = useRef<string | null>(null); const setOver = (v: string | null) => { overNow.current = v; setOverState(v); }; const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null); const swallow = useRef(false); const spring = useRef<{ id: string; t: any } | null>(null);
   const small = mode === 'list' && width > 0 && width < 470; const snippets = mode === 'list' && items.some((n) => n.snippet?.includes('\u0001'));
-  const HEAD = mode === 'list' && !small ? (coarse ? 40 : 32) : 0; const PAD = mode === 'grid' ? 12 : mode === 'column' ? 4 : 0; const tile = p.tile || 116;
+  const HEAD = mode === 'list' && !small ? (coarse ? 40 : 32) : 0; const PAD = mode === 'grid' ? 16 : mode === 'column' ? 4 : 0; const tile = p.tile || 116;
   const cols = mode === 'grid' ? Math.max(1, Math.floor((width - PAD * 2) / tile)) : 1; const cw = mode === 'grid' ? (width - PAD * 2) / cols : width;
   const rowH = mode === 'grid' ? tile + 22 : mode === 'column' ? (coarse ? 44 : 30) : small ? 52 : snippets ? 50 : coarse ? 46 : 34; const rows = Math.ceil(items.length / cols); const v = useVirtual(ref, rows, rowH, HEAD);
   const index = useMemo(() => new Map(items.map((n, i) => [n.id, i])), [items]); const cur = at !== null && index.has(at) ? index.get(at)! : -1;
@@ -98,7 +98,7 @@ export function Pane(p: PaneProps) {
       clearTimeout(spring.current?.t); spring.current = null; if (p.folderId && overFolder(e, p.folderId)) { e.stopPropagation(); setOver('self'); } else setOver(null);
     },
     onDragLeave: (e: React.DragEvent) => { if (!ref.current?.contains(e.relatedTarget as Node)) letGo(); },
-    onDrop: async (e: React.DragEvent) => { const n = target(e); const to = n && over === n.id ? n.id : over === 'self' ? p.folderId : null; letGo(); if (!to) return; const r = await dropOn(e, to); if (r.length && to === p.folderId) p.onDropped?.(r); },
+    onDrop: async (e: React.DragEvent) => { const n = target(e); const at = overNow.current; const to = n && at === n.id ? n.id : at === 'self' ? p.folderId : null; letGo(); if (!to) return; const r = await dropOn(e, to); if (r.length && to === p.folderId) p.onDropped?.(r); },
   };
   const itemProps = (n: FileNode, i: number) => ({
     'data-id': n.id, 'aria-selected': sel.has(n.id), id: `${uid}-${n.id}`,
@@ -114,7 +114,7 @@ export function Pane(p: PaneProps) {
   const drawn: ReactNode[] = []; const cs = (p.columns || ['name', 'modifiedAt', 'size', 'kind']).filter((c) => c === 'name' || !width || width >= (c === 'kind' ? 700 : c === 'in' ? 560 : 0)); const grid = cs.map((c) => WIDTH[c]).join(' ');
   for (let r = v.from; r < v.to; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c; const n = items[i]; if (!n) break; const cls = cx(sel.has(n.id) && 'is-chosen', i === cur && 'is-at', over === n.id && 'is-over', p.cut?.has(n.id) && 'is-cut');
-    const name = p.renaming === n.id && p.onRename ? <Rename node={n} done={(x) => p.onRename!(n, x)} /> : <span className="fi-name" title={n.name}>{n.name}</span>;
+    const name = p.renaming === n.id && p.onRename ? <Rename node={n} draft={p.draft} done={(x) => p.onRename!(n, x)} /> : <span className="fi-name" title={n.name}>{n.name}</span>;
     if (mode === 'grid') { const s = tile - 44; drawn.push(<div key={n.id} role="option" className={cx('fi-tile', cls)} style={{ left: PAD + c * cw, top: PAD + r * rowH, width: cw, height: rowH }} {...itemProps(n, i)}><div className="fi-grab" {...grab(n)}><span className="fi-art" style={{ height: s }}><NodeIcon node={n} size={isPicture(n) ? s : Math.round(s * 0.72)} thumb /></span>{name}<span className="fi-marks">{marks(n)}</span></div></div>); continue; }
     if (mode === 'column') { drawn.push(<div key={n.id} role="option" className={cx('fi-crow', cls)} style={{ top: PAD + r * rowH, height: rowH }} {...itemProps(n, i)}><span className="fi-grab" {...grab(n)}><NodeIcon node={n} size={18} />{name}{marks(n)}</span>{n.kind === 'folder' ? <Icon name="chevron-right" size={14} className="fi-into" /> : null}</div>); continue; }
     const whole = sel.has(n.id) ? grab(n) : {};

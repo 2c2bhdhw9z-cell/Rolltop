@@ -5,7 +5,7 @@ import { kindName, kindOf, KINDS, useTags, type At } from './lib';
 import { placeName } from './Crumbs';
 import * as ops from './ops';
 import { parentName } from './Pane';
-import { Preview } from './Preview';
+import { Preview, wayOf } from './Preview';
 
 interface Props { nodes: FileNode[]; place: At; folder: FileNode | null; count: number; onOpen: (n: FileNode) => void; onLook: () => void; onClose: () => void; onUnzip: (n: FileNode) => void; go: (a: At, select?: string) => void }
 const day = (t: number) => `${formatDate(t)}, ${formatTime(t)}`;
@@ -25,16 +25,16 @@ function One({ node: given, self, place, folder, onOpen, onLook, onUnzip, go }: 
   const live = useFile(given.id).node; const node = live && live.rev >= given.rev ? { ...given, ...live } : given; const all = useTags(); const [w, setW] = useState<{ files: number; folders: number; bytes: number } | null>(null); const t = useRef<any>(0); const isFolder = node.kind === 'folder';
   const weigh = () => { if (isFolder) api.get(`files/item/${encodeURIComponent(node.id)}/weight`).then(setW).catch(() => {}); };
   useEffect(() => { weigh(); return () => clearTimeout(t.current); }, [node.id]); useLive('files', () => { clearTimeout(t.current); t.current = setTimeout(weigh, 500); }); // eslint-disable-line react-hooks/exhaustive-deps
-  const apps = isFolder || node.trashedAt ? [] : os.appsFor(node); const top = !node.parentId;
+  const apps = isFolder || node.trashedAt ? [] : os.appsFor(node); const top = !node.parentId; const plays = ['sound', 'video'].includes(wayOf(node));
   return <>
-    {self ? null : <button type="button" className="fi-peek" aria-label={`Quick look at ${node.name}`} onClick={onLook}><span inert><Preview node={node} /></span></button>}
+    {self ? null : <div className="fi-peek"><div inert={!plays}><Preview node={node} /></div>{plays ? null : <button type="button" aria-label={`Quick look at ${node.name}`} onClick={onLook} />}</div>}
     {self || node.trashedAt ? null : <div className="fi-doing"><Button size="s" variant="primary" icon={isFolder ? 'folder-open' : apps[0]?.icon || 'eye'} onClick={() => onOpen(node)}>{isFolder ? 'Open' : apps[0] ? `Open in ${apps[0].name}` : 'Look'}</Button>
       {apps.length > 1 ? <Menu trigger={<IconButton size="s" icon="chevron-down" label="Open with another app" />} items={apps.slice(1).map((a) => ({ label: a.name, icon: a.icon, run: () => os.openFile(node, a.id) }))} /> : null}<IconButton size="s" icon="download" label={isFolder ? 'Download as zip' : 'Download'} onClick={() => ops.download([node])} />{/\.zip$/i.test(node.name) ? <Button size="s" icon="file-zip" onClick={() => onUnzip(node)}>Unpack</Button> : null}
       <IconButton size="s" icon={node.starred ? 'star-filled' : 'star'} label={node.starred ? 'Remove the star' : 'Star'} active={node.starred} onClick={() => ops.star([node], !node.starred)} /></div>}
     {node.trashedAt ? <div className="fi-doing"><Button size="s" variant="primary" icon="restore" onClick={() => ops.restore([node])}>Put back</Button></div> : null}
     <dl className="fi-facts">
       {top ? null : <div><dt>Kind</dt><dd>{kindName(node)}</dd></div>}
-      {isFolder ? w ? <div><dt>Inside</dt><dd>{plural(w.files, 'file')}{w.folders ? `, ${plural(w.folders, 'folder')}` : ''}, {formatSize(w.bytes)}</dd></div> : null : <div><dt>Size</dt><dd>{formatSize(node.size)}</dd></div>}
+      {isFolder ? w ? <div><dt>Inside</dt><dd>{w.files || w.folders ? `${plural(w.files, 'file')}${w.folders ? `, ${plural(w.folders, 'folder')}` : ''}, ${formatSize(w.bytes)}` : 'Nothing yet'}</dd></div> : null : <div><dt>Size</dt><dd>{formatSize(node.size)}</dd></div>}
       {top ? null : <div><dt>{node.trashedAt ? 'Was in' : 'Folder'}</dt><dd>{node.trashedAt || node.parentId === folder?.id ? parentName(node.trashPath || node.path) : <button type="button" className="fi-link" onClick={() => go(node.parentId!, node.id)}>{parentName(node.path)}</button>}</dd></div>}
       <div><dt>Made</dt><dd>{day(node.createdAt)}</dd></div>{isFolder ? null : <div><dt>Changed</dt><dd>{day(node.modifiedAt)}</dd></div>}{node.trashedAt ? <div><dt>Thrown away</dt><dd>{day(node.trashedAt)}</dd></div> : null}
     </dl>
