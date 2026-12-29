@@ -193,6 +193,7 @@
 /* ---- base ---- */
 :where(*, *::before, *::after) { box-sizing: border-box; }
 :where(html, body) { margin: 0; height: 100%; }
+:where(html) { font-size: calc(14px * var(--scale, 1)); }
 :where(body) {
   font-family: var(--font-ui);
   font-size: var(--t-14);

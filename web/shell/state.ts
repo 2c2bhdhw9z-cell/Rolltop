@@ -73,6 +73,12 @@ export function rectFor(p: Place, w: Pick<WinState, 'x' | 'y' | 'w' | 'h'>) {
 }
 export const pins = () => (getSetting<string[]>('desk.pins', DEFAULT_PINS)).filter((a) => appById.has(a));
 export const setPins = (l: string[]) => setSetting('desk.pins', l);
-export const appsFor = (n: { name: string; kind: string; mime: string | null }): Manifest[] => { if (n.kind === 'folder') return [appById.get('files')!].filter(Boolean); const l = n.name.toLowerCase(); return apps.map((a) => ({ a, at: (a.opens || []).findIndex((e) => l.endsWith(e)) })).filter((x) => x.at >= 0).sort((p, q) => (PREFER[l.slice(l.lastIndexOf('.'))] === q.a.id ? 1 : 0) - (PREFER[l.slice(l.lastIndexOf('.'))] === p.a.id ? 1 : 0) || p.at - q.at).map((x) => x.a); };
+/** The endings an app can open, longest match first, and the app the person chose for one (Settings, "Opening files"). */
+export const endingOf = (name: string) => { const l = name.toLowerCase(); const i = l.lastIndexOf('.'); return i > 0 ? l.slice(i) : ''; };
+export const appsFor = (n: { name: string; kind: string; mime: string | null }): Manifest[] => {
+  if (n.kind === 'folder') return [appById.get('files')!].filter(Boolean);
+  const l = n.name.toLowerCase(); const end = endingOf(l); const own = getSetting<Record<string, string>>('desk.defaults', {})[end]; const rank = (id: string) => (id === own ? 2 : PREFER[end] === id ? 1 : 0);
+  return apps.map((a) => ({ a, at: (a.opens || []).findIndex((e) => l.endsWith(e)) })).filter((x) => x.at >= 0).sort((p, q) => rank(q.a.id) - rank(p.a.id) || p.at - q.at).map((x) => x.a);
+};
 /** Who opens an ending first when several apps can. */
 const PREFER: Record<string, string> = { '.md': 'notes', '.txt': 'write', '.csv': 'sheets', '.png': 'photos', '.jpg': 'photos', '.jpeg': 'photos', '.webp': 'photos', '.gif': 'photos', '.svg': 'photos', '.pdf': 'reader', '.html': 'code', '.json': 'code', '.js': 'code', '.css': 'code', '.wav': 'player', '.mp3': 'player' };

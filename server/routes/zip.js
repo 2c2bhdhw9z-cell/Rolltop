@@ -19,11 +19,12 @@ const dos = (ms) => { const d = new Date(ms); const y = Math.max(1980, d.getFull
 function fields(e) { const b = Buffer.alloc(26); const { time, date } = dos(e.at); b.writeUInt16LE(20, 0); b.writeUInt16LE(0x0800, 2); b.writeUInt16LE(e.method, 4); b.writeUInt16LE(time, 6); b.writeUInt16LE(date, 8); b.writeUInt32LE(e.crc, 10); b.writeUInt32LE(e.packed, 14); b.writeUInt32LE(e.size, 18); b.writeUInt16LE(e.nameBytes.length, 22); b.writeUInt16LE(9, 24); return b; }
 const stamp = (at) => { const b = Buffer.alloc(9); b.writeUInt16LE(0x5455, 0); b.writeUInt16LE(5, 2); b[4] = 1; b.writeInt32LE(Math.min(2147483647, Math.floor(at / 1000)), 5); return b; };
 export function crcOfFile(path) { return new Promise((ok, bad) => { let c = 0; createReadStream(path).on('data', (d) => { c = crc32(d, c); }).on('error', bad).on('end', () => ok(c)); }); }
-/** entries: [{ name, at, size, blob?, mime? }], a name ending in / is a folder. */
+/** entries: [{ name, at, size, blob? | data?, mime? }], a name ending in / is a folder. `data` is a Buffer. */
 export async function* zipStream(entries) {
   let offset = 0; const central = [];
   for (const it of entries) {
     const e = { ...it, nameBytes: Buffer.from(it.name, 'utf8'), method: 0, crc: 0, packed: 0, size: 0, offset }; let data = null; let path = null;
+    if (it.data) { data = it.data; e.size = data.length; e.crc = crc32(data); if (data.length > 64) { const z = await deflate(data); if (z.length < data.length) { data = z; e.method = 8; } } e.packed = data.length; }
     if (it.blob) {
       path = F.blobFile(it.blob); e.size = it.size;
       if (it.size <= 16 * MB) { const raw = await readFile(path); e.size = raw.length; e.crc = crc32(raw); data = raw; if (raw.length > 64 && !PACKED.test(it.mime || '')) { const z = await deflate(raw); if (z.length < raw.length) { data = z; e.method = 8; } } e.packed = data.length; }

@@ -205,6 +205,12 @@ export function sweep() {
   for (const f of readdirSync(join(DATA_DIR, 'tmp'))) { const p = join(DATA_DIR, 'tmp', f); if (now() - statSync(p).mtimeMs > 24 * 3600000) unlinkSync(p); } // uploads that broke off
   return n;
 }
+/** Take away these contents at once, unless somebody still has them (a deleted account leaves nothing behind). */
+export function dropBlobs(hashes) {
+  let n = 0;
+  for (const h of new Set(hashes)) { if (!h || q('SELECT 1 FROM nodes WHERE blob = ? LIMIT 1').get(h) || q('SELECT 1 FROM versions WHERE blob = ? LIMIT 1').get(h) || extraBlobs.some((has) => has(h))) continue; try { unlinkSync(blobPath(h)); n++; } catch {} }
+  return n;
+}
 const extraBlobs = [];
 /** Routes that keep blobs outside the cabinet (letters, chat) register fn(hash) => boolean here. */
 export const keepBlobs = (fn) => extraBlobs.push(fn);

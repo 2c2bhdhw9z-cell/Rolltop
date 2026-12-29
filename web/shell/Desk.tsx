@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Avatar, Icon, openMenu } from '@rt/kit';
-import { useMe, useOnline, useSetting, formatTime, formatDay } from '@rt/sdk';
+import { useMe, useOnline, useSetting, getSetting, formatTime, formatDay } from '@rt/sdk';
 import { flushEverywhere, idleFor, request, live, touched } from '../sdk/core';
 import { comboOf } from '../sdk/desk';
 import * as D from './state';
@@ -36,7 +36,7 @@ export function Desk({ roll, fresh }: { roll?: boolean; fresh?: boolean }) {
     else if (c === 'alt+`' || c === 'alt+q' || (e.altKey && e.code === 'Backquote')) { const l = D.get().wins.filter((w) => w.drawer === D.get().current && !w.tucked).sort((a, b) => a.z - b.z); if (l.length > 1) { e.preventDefault(); D.focus(l[0].id); } }
     else if (c === 'mod+/' ) { e.preventDefault(); setPanel((p) => (p === 'keys' ? null : 'keys')); }
   }; window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true); }, []);
-  useEffect(() => live.on('desk.open', (m) => D.open(m.app, m.args)), []);
+  useEffect(() => live.on('desk.open', (m) => D.open(m.app, m.args)), []); useEffect(() => live.on('desk.lock', lock), []); // Settings asks for the lid this way
   for (const w of mine) if (!w.tucked) seen.current.add(w.id); // windows of other drawers start when their drawer is first opened
   const narrow = box.w > 0 && D.surface.narrow; const show = narrow && f ? [f.id] : mine.filter((w) => !w.tucked).map((w) => w.id);
   return <div className={`rt-desk${narrow ? ' is-narrow' : ''}`} data-finish>
@@ -62,7 +62,7 @@ function EmptyDesk({ name, onApps, onFind }: any) { const now = useClock(); cons
 
 function Hutch({ panel, setPanel, lock, narrow, width }: { panel: string | null; setPanel: (p: any) => void; lock: () => void; narrow: boolean; width: number }) {
   const d = D.useDesk(); const badges = D.useBadges(); const now = useClock(); const me = useMe(); const [pinList] = useSetting<string[]>('desk.pins', D.DEFAULT_PINS); const [unread, setUnread] = useState(0); const [drag, setDrag] = useState<string | null>(null);
-  useEffect(() => { const go = () => request('GET', '/api/notices').then((r) => setUnread(r.notices.filter((x: any) => !x.readAt).length)).catch(() => {}); go(); const a = live.on('notice', (m) => { go(); if (!m.notice.silent) toast(m.notice.body ? `${m.notice.title}: ${m.notice.body}`.slice(0, 160) : m.notice.title, m.notice.app ? { action: { label: 'Open', run: () => { D.open(m.notice.app, m.notice.args || {}); request('POST', '/api/notices/read', { ids: [m.notice.id] }).catch(() => {}); } } } : {}); }); const b = live.on('notices', go); const c = live.on('resync', go); return () => { a(); b(); c(); }; }, []);
+  useEffect(() => { const go = () => request('GET', '/api/notices').then((r) => setUnread(r.notices.filter((x: any) => !x.readAt).length)).catch(() => {}); go(); const a = live.on('notice', (m) => { go(); if (!m.silent && !getSetting('desk.quiet', false)) toast(m.notice.body ? `${m.notice.title}: ${m.notice.body}`.slice(0, 160) : m.notice.title, m.notice.app ? { action: { label: 'Open', run: () => { D.open(m.notice.app, m.notice.args || {}); request('POST', '/api/notices/read', { ids: [m.notice.id] }).catch(() => {}); } } } : {}); }); const b = live.on('notices', go); const c = live.on('resync', go); return () => { a(); b(); c(); }; }, []);
   const openIds = [...new Set(d.wins.map((w) => w.app))]; const pins = pinList.filter((a) => D.appById.has(a)); const list = [...pins, ...openIds.filter((a) => !pins.includes(a) && D.appById.has(a))]; const room = Math.max(1, Math.floor((width - (narrow ? 200 : 500)) / 62)); const f = D.focused(d);
   const shown = narrow ? [] : list.slice(0, room); const hidden = list.length - shown.length; const t = (p: string) => () => setPanel(panel === p ? null : p);
   const press = (id: string) => { const wins = d.wins.filter((w) => w.app === id).sort((a, b) => b.z - a.z); setPanel(null); if (!wins.length) { D.open(id); return; } const cur = f?.app === id ? f : null; if (cur) { if (wins.length > 1) D.focus(wins[wins.length - 1].id); else D.tuck(cur.id); } else D.focus((wins.find((w) => w.drawer === d.current) || wins[0]).id); };

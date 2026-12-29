@@ -4,7 +4,7 @@ import { addDays, api, dayKey, formatAgo, formatLongDay, formatTime, live, modKe
 import * as D from './state';
 import { signOut } from './Desk';
 import { useClock } from './Lid';
-import { ACCENTS, FINISHES } from './look';
+import { ACCENTS, FINISHES, OWN_FINISH, finishColours } from './look';
 
 export function Panel({ children, close, label, className = '' }: any) {
   const box = useRef<HTMLDivElement>(null);
@@ -25,10 +25,10 @@ export function Calendar({ close }: { close: () => void }) {
     <h3>Today</h3>{!upcoming.length && !due.length && <p className="rt-none">Nothing planned and nothing due.</p>}<ul>{upcoming.map((e, i) => <li key={`e${i}`}><button type="button" onClick={() => { D.open('calendar', { id: e.id, day: today }); close(); }}><Icon name="calendar" size={16} /><span>{e.title}</span><small>{e.allDay ? 'All day' : formatTime(e.start)}</small></button></li>)}{due.slice(0, 8).map((t) => <li key={t.id}><button type="button" onClick={() => { D.open('tasks', { id: t.id }); close(); }}><Icon name="tasks" size={16} /><span>{t.title}</span><small>{t.due < today ? 'Overdue' : 'Due today'}</small></button></li>)}</ul></Panel>;
 }
 export function UserPanel({ close, lock, keys, tour }: any) {
-  const me = useMe(); const [light, setLight] = useSetting('desk.light', 'day'); const [finish, setFinish] = useSetting('desk.finish', 'blotter'); const [accent, setAccent] = useSetting('desk.accent', 'ink'); const dark = document.documentElement.dataset.light === 'lamp'; const go = (app: string, args?: any) => () => { D.open(app, args); close(); };
+  const me = useMe(); const [light, setLight] = useSetting('desk.light', 'day'); const [finish, setFinish] = useSetting('desk.finish', 'blotter'); const [accent, setAccent] = useSetting('desk.accent', 'ink'); const dark = document.documentElement.dataset.light === 'lamp'; const [own] = useSetting('desk.ownFinish', OWN_FINISH); const mine = finishColours({ finish: 'own', ownFinish: own }, dark); const go = (app: string, args?: any) => () => { D.open(app, args); close(); };
   return <Panel close={close} label="Account and desk" className="rt-user"><header><Avatar user={me} size={44} /><div><h2>{me.displayName}</h2><p>{me.username}</p></div></header>
     <div className="rt-user-row" role="radiogroup" aria-label="Light">{[['day', 'Daylight', 'sun'], ['lamp', 'Lamplight', 'lamp'], ['auto', 'Automatic', 'clock']].map(([v, l, i]) => <button type="button" key={v} role="radio" aria-checked={light === v} onClick={() => setLight(v)}><Icon name={i as any} size={18} />{l}</button>)}</div>
-    <h3>Desk</h3><div className="rt-swatches" role="radiogroup" aria-label="Desk finish">{FINISHES.map((f) => <button type="button" key={f.id} role="radio" aria-checked={finish === f.id} aria-label={f.name} title={f.name} onClick={() => setFinish(f.id)} style={{ background: dark ? f.lamp : f.day, borderTopColor: dark ? f.cabinetLamp[1] : f.cabinet[0] }} />)}</div>
+    <h3>Desk</h3><div className="rt-swatches" role="radiogroup" aria-label="Desk finish">{FINISHES.map((f) => <button type="button" key={f.id} role="radio" aria-checked={finish === f.id} aria-label={f.name} title={f.name} onClick={() => setFinish(f.id)} style={{ background: dark ? f.lamp : f.day, borderTopColor: dark ? f.cabinetLamp[1] : f.cabinet[0] }} />)}{finish === 'own' && <button type="button" role="radio" aria-checked aria-label="Your own" title="Your own" style={{ background: mine.desk, borderTopColor: mine.cabinet }} />}</div>
     <h3>Ink</h3><div className="rt-inks" role="radiogroup" aria-label="Ink colour">{ACCENTS.map((a) => <button type="button" key={a[0]} role="radio" aria-checked={accent === a[0]} aria-label={a[0]} title={a[0][0].toUpperCase() + a[0].slice(1)} onClick={() => setAccent(a[0])} style={{ background: a[dark ? 2 : 1] }} />)}</div>
     <nav><button type="button" onClick={go('settings')}><Icon name="settings" />Settings</button><button type="button" onClick={go('manual')}><Icon name="manual" />Manual</button><button type="button" onClick={keys}><Icon name="keyboard" />Keyboard shortcuts</button><button type="button" onClick={tour}><Icon name="help" />Show me around</button><hr /><button type="button" onClick={lock}><Icon name="lid" />Pull down the lid</button><button type="button" onClick={signOut}><Icon name="key" />Sign out</button></nav></Panel>;
 }

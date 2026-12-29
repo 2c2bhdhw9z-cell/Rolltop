@@ -51,6 +51,14 @@ const guard = (key) => { const t = tries.get(key); if (t && t.until > now()) fai
 const wrong = (key) => { const t = tries.get(key) || { n: 0, until: 0 }; t.n++; if (t.n >= 8) t.until = now() + Math.min(300, 10 * 2 ** (t.n - 8)) * 1000; tries.set(key, t); };
 setInterval(() => { for (const [k, t] of tries) if (t.until < now() - 600000) tries.delete(k); }, 600000).unref();
 
+/** For steps that need the password again. Counts wrong tries like signing in does. */
+export async function confirmPassword(ctx, password) {
+  const key = `ok:${ctx.user.id}`; guard(key); wrong(key);
+  if (!(await checkPassword(password, ctx.user.pass))) fail(401, 'wrong', 'That is not your password.');
+  tries.delete(key);
+}
+export const endCookie = (ctx) => setCookie(ctx, '', 0);
+
 const onNewUser = [];
 /** Other parts can prepare something for a brand-new account: fn(userRow) */
 export const newUser = (fn) => onNewUser.push(fn);
@@ -84,7 +92,7 @@ export default function auth(app) {
   const open = { open: true };
   app.get('/api/me', (ctx) => {
     if (!ctx.session) return { user: null, demo: !!q("SELECT 1 FROM users WHERE username = 'demo'").get() };
-    const look = Object.fromEntries(q("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('desk.light','desk.accent','desk.finish','desk.scale','desk.motion')").all(ctx.user.id).map((r) => [r.key.slice(5), json(r.value, null)]));
+    const look = Object.fromEntries(q("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('desk.light','desk.accent','desk.finish','desk.scale','desk.motion','desk.contrast','desk.lampHours','desk.ownFinish')").all(ctx.user.id).map((r) => [r.key.slice(5), json(r.value, null)]));
     return { user: publicUser(ctx.user), locked: !!ctx.session.locked, look };
   }, { open: true, locked: true });
   app.post('/api/auth/register', async (ctx) => {
