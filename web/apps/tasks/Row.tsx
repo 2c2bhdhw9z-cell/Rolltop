@@ -32,11 +32,11 @@ export const Row = memo(function Row({ row, late, at, chosen, editing, fresh, st
   return (
     <div
       role="listitem" data-task={t.id} data-depth={depth} data-fixed={fixed || undefined} tabIndex={at ? 0 : -1} aria-label={`${t.title}${t.done ? ', done' : ''}${when ? `, ${late ? 'overdue ' : ''}${when}` : ''}`} aria-current={chosen ? 'true' : undefined}
-      className={cx(card ? 'tasks-card' : 'tasks-row', t.done && 'is-done', chosen && 'is-chosen', fresh && 'is-fresh')} style={depth && !card ? { paddingLeft: depth * 24 } : undefined}
+      className={cx(card ? 'tasks-card' : 'tasks-row', t.done && 'is-done', chosen && 'is-chosen', fresh && 'is-fresh')}
       onClick={(e) => h.open(t, e)} onDoubleClick={() => h.edit(t.id)} onContextMenu={(e) => h.menu(t, e)}
     >
       <Tick t={t} onClick={() => h.toggle(t)} size={card ? 17 : 20} />
-      <div className="tasks-body">
+      <div className="tasks-body" style={depth && !card ? { paddingLeft: 12 + depth * 24 } : undefined}>
         <div className="tasks-line"><Marks n={t.priority} />{editing ? <TitleEdit t={t} h={h} /> : <span className="tasks-title">{t.title}</span>}
           {steps && !card ? <button type="button" className="tasks-steps" tabIndex={-1} aria-expanded={!row.folded} aria-label={`${steps} steps done, ${row.folded ? 'show' : 'hide'} them`} onClick={(e) => { e.stopPropagation(); h.fold(t); }}>{steps}<Icon name={row.folded ? 'chevron-right' : 'chevron-down'} size={14} /></button> : steps ? <span className="tasks-steps">{steps}</span> : null}</div>
         {parent ? <div className="tasks-under">Step of {parent}</div> : null}

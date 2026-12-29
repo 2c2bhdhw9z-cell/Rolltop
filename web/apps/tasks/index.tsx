@@ -161,7 +161,7 @@ export default function Tasks({ win, args }: AppProps) {
     <SidebarHeading>Behind you</SidebarHeading><div data-side="done"><SidebarItem icon="done" active={view === 'done'} onClick={() => setView('done')}>Done</SidebarItem></div><SidebarItem icon="chart-bar" active={view === 'stats'} onClick={() => setView('stats')}>Looking back</SidebarItem>
   </Sidebar>;
 
-  if (!ready) return <div className="app-tasks">{error ? <ErrorState error={error} /> : <Loading label="Fetching your tasks" />}</div>;
+  if (!ready) return <div ref={root} className="app-tasks">{error ? <ErrorState error={error} /> : <Loading label="Fetching your tasks" />}</div>;
   const searchBox = <div ref={search} className="tasks-search"><SearchField value={query} onChange={(v) => { setQuery(v); setShown(100); }} placeholder="Search tasks" onBlur={() => { if (!query) setSearching(false); }} onKeyDown={(e) => { if (e.key === 'ArrowDown' && flat[0]) { e.preventDefault(); (e.target as HTMLElement).blur(); h.focus(flat[0]); } }} /></div>;
   return (
     <div ref={root} className={cx('app-tasks', narrow && 'is-narrow', win.width < 440 && 'is-tiny')}>

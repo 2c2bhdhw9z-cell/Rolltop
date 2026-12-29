@@ -30,13 +30,13 @@ export function Quick({ book, tags, add, where = {}, placeholder = 'Add a task',
   let p = 0; const marks: React.ReactNode[] = []; for (const s of q.title ? q.spans : []) { marks.push(text.slice(p, s.from), <mark key={s.from} data-kind={s.kind}>{text.slice(s.from, s.to)}</mark>); p = s.to; } marks.push(text.slice(p));
 
   return (
-    <div ref={box} className={cx('tasks-quick', small && 'is-small', focus && 'is-focus')} data-nodrag onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) { setFocus(false); if (!text.trim()) onLeave?.(); } }} onFocus={() => setFocus(true)}>
+    <div ref={box} className={cx('tasks-quick', small && 'is-small', focus && 'is-focus')} data-nodrag onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) { setFocus(false); if (!text.trim() && onLeave) setTimeout(() => { if (!box.current?.contains(document.activeElement)) onLeave(); }, 180); } }} onFocus={() => setFocus(true)}>
       <div className="tasks-quick-line">
         <Icon name="plus" size={small ? 16 : 20} />
         <div className="tasks-quick-type">
           <div ref={mirror} className="tasks-quick-mirror" aria-hidden="true">{marks}</div>
           <input
-            ref={input} value={text} aria-label={label} placeholder={placeholder} autoFocus={autoFocus} autoComplete="off" enterKeyHint="done" maxLength={600} aria-describedby={undefined}
+            ref={input} value={text} aria-label={label} placeholder={placeholder} autoFocus={autoFocus} autoComplete="off" enterKeyHint="done" maxLength={600}
             onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart ?? 0); setPick(0); setShut(''); }} onSelect={(e) => { setCaret(e.currentTarget.selectionStart ?? 0); if (mirror.current) mirror.current.scrollLeft = e.currentTarget.scrollLeft; }} onScroll={(e) => { if (mirror.current) mirror.current.scrollLeft = e.currentTarget.scrollLeft; }}
             onPaste={(e) => { const t = e.clipboardData.getData('text'); if (/\n/.test(t.trim()) && onLines?.(t)) e.preventDefault(); }}
             onKeyDown={(e) => {
@@ -51,7 +51,7 @@ export function Quick({ book, tags, add, where = {}, placeholder = 'Add a task',
         {text.trim() ? <button type="button" className="tasks-quick-add" onMouseDown={(e) => e.preventDefault()} onClick={() => { send(); input.current?.focus(); }}>Add</button> : null}
       </div>
       {chips.length ? <div className="tasks-chips" aria-live="polite" aria-label="Understood">{chips.map((c) => <span key={c.icon + c.text} className="tasks-chip" title={c.title}><Icon name={c.icon} size={14} /><span>{c.text}</span><IconButton icon="close" size="s" label={`Leave “${c.off.join(' ')}” as words`} onMouseDown={(e) => e.preventDefault()} onClick={() => { setPlain([...plain, ...c.off]); input.current?.focus(); }} /></span>)}</div>
-        : focus && !text && !small ? <p className="tasks-quick-hint">Try <b>Pay rent tomorrow 9am !high #home every month</b>. A plus sign and a name puts it into a project.</p> : null}
+        : !text && !small && book.items.length < 3 ? <p className="tasks-quick-hint">Try <b>Pay rent tomorrow 9am !high #home every month</b>. A plus sign and a name puts it into a project.</p> : null}
     </div>
   );
 }

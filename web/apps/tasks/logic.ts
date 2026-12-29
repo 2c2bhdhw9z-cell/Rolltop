@@ -76,7 +76,7 @@ export interface ViewOptions { sort: SortBy; folded: Record<string, boolean>; li
 
 export function groupsFor(view: string, book: Book, o: ViewOptions): Group[] {
   const { today } = book; const open = book.items.filter((t) => !t.done || o.linger.has(t.id)); const sort = sorters[o.sort]; const free = o.sort === 'own';
-  const group = (g: Omit<Group, 'rows' | 'count'>, list: T[], by = sort, nest = true): Group => { const rows = rowsOf(book, list, by, o.folded, nest); return { ...g, rows, count: list.filter((t) => !t.done).length }; };
+  const group = (g: Omit<Group, 'rows' | 'count'>, list: T[], by = sort, nest = true): Group => { const rows = rowsOf(book, list, by, o.folded, nest); return { ...g, rows, count: rows.filter((r) => !r.depth && !r.t.done).length }; };
   const doneOn = (k: string) => book.items.filter((t) => t.done && t.doneAt && !o.linger.has(t.id) && keyOf(new Date(t.doneAt)) === k).sort((a, b) => b.doneAt! - a.doneAt!);
   const flat = (g: Omit<Group, 'rows' | 'count'>, list: T[]): Group => ({ ...g, rows: list.map((t) => ({ t, depth: 0, kids: book.childrenOf(t.id).length, folded: true, loose: !!book.parentOf(t) })), count: list.length });
   if (view === 'today') {
