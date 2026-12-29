@@ -135,20 +135,19 @@ export function replaceText(view: EditorView, text: string) {
   let b = 0; while (b < max - a && old.charCodeAt(old.length - 1 - b) === text.charCodeAt(text.length - 1 - b)) b++;
   view.dispatch({ changes: { from: a, to: old.length - b, insert: text.slice(a, text.length - b) }, annotations: outside.of(true) });
 }
+// Shared by all editors: a state that `memory` kept can come back in another component and is wired up again there.
+const PART = { lang: new Compartment(), more: new Compartment(), set: new Compartment(), ear: new Compartment() };
 export type EditorMemory = Map<string, { state: EditorState; top: number }>;
 export interface EditorProps {
   value: string; onChange?: (text: string) => void; docKey?: string; memory?: EditorMemory;
   language?: string | null; extensions?: Extension; readOnly?: boolean; lineNumbers?: boolean; wrap?: boolean; flow?: boolean;
   /** Brackets, folding, several cursors and completion as in a code editor. Default: the same as lineNumbers. */
   code?: boolean; tabSize?: number; placeholder?: string; label?: string; autoFocus?: boolean; spellCheck?: boolean;
-  /** The element the find bar goes into, for pages that scroll by themselves. */
-  panels?: HTMLElement | null;
   onReady?: (view: EditorView) => void; className?: string; style?: CSSProperties;
 }
 
 export function Editor(p: EditorProps) {
   const box = useRef<HTMLDivElement>(null); const view = useRef<EditorView | null>(null); const now = useRef(p); now.current = p;
-  const parts = useRef<{ lang: Compartment; more: Compartment; set: Compartment } | null>(null); parts.current ??= { lang: new Compartment(), more: new Compartment(), set: new Compartment() };
   const said = useRef(p.value); const support = useRef<Extension>([]);
   const settings = (q: EditorProps): Extension => {
     const code = q.code ?? q.lineNumbers; const unit = ' '.repeat(q.tabSize || 2);
@@ -159,24 +158,25 @@ export function Editor(p: EditorProps) {
       EditorView.contentAttributes.of({ 'aria-label': q.label || 'Text', spellcheck: String(!!q.spellCheck), autocapitalize: q.spellCheck ? 'sentences' : 'off', autocorrect: q.spellCheck ? 'on' : 'off' }),
     ];
   };
+  const ear = () => EditorView.updateListener.of((u) => { if (u.docChanged && !u.transactions.every((x) => x.annotation(outside))) { const text = u.state.doc.toString(); said.current = text; now.current.onChange?.(text); } });
   const fresh = (text: string) => EditorState.create({ doc: text, extensions: [
-    parts.current!.more.of(now.current.extensions || []), history(), drawSelection(), dropCursor(), highlightSpecialChars(), findAndReplace, editorColours, parts.current!.lang.of(support.current), parts.current!.set.of(settings(now.current)),
+    PART.more.of(now.current.extensions || []), history(), drawSelection(), dropCursor(), highlightSpecialChars(), findAndReplace, editorColours, PART.lang.of(support.current), PART.set.of(settings(now.current)),
     keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]), editorTheme,
-    EditorView.updateListener.of((u) => { if (u.docChanged && !u.transactions.every((x) => x.annotation(outside))) { const text = u.state.doc.toString(); said.current = text; now.current.onChange?.(text); } }),
+    PART.ear.of(ear()),
   ] });
   // One view for the life of the component; another docKey swaps the state in it.
   const key = p.docKey ?? '';
   useLayoutEffect(() => {
     const kept = now.current.memory?.get(key); const text = now.current.value; said.current = text;
     const v = view.current = new EditorView({ parent: box.current!, state: kept?.state ?? fresh(text) });
-    if (kept) { v.dispatch({ effects: [parts.current!.more.reconfigure(now.current.extensions || []), parts.current!.lang.reconfigure(support.current), parts.current!.set.reconfigure(settings(now.current))] }); replaceText(v, text); v.scrollDOM.scrollTop = kept.top; }
+    if (kept) { v.dispatch({ effects: [PART.more.reconfigure(now.current.extensions || []), PART.lang.reconfigure(support.current), PART.set.reconfigure(settings(now.current)), PART.ear.reconfigure(ear())] }); replaceText(v, text); v.scrollDOM.scrollTop = kept.top; }
     now.current.onReady?.(v); if (now.current.autoFocus) v.focus();
     return () => { now.current.memory?.set(key, { state: v.state, top: v.scrollDOM.scrollTop }); v.destroy(); view.current = null; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
-  useEffect(() => { if (first.current) return; view.current?.dispatch({ effects: parts.current!.more.reconfigure(p.extensions || []) }); }, [p.extensions]);
-  useEffect(() => { if (first.current) { first.current = false; return; } view.current?.dispatch({ effects: parts.current!.set.reconfigure(settings(p)) }); }, [p.readOnly, p.lineNumbers, p.wrap, p.code, p.tabSize, p.placeholder, p.label, p.flow, p.spellCheck]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { let on = true; const use = (s: Extension) => { if (!on) return; support.current = s; view.current?.dispatch({ effects: parts.current!.lang.reconfigure(s) }); }; if (p.language) languageFor(p.language).then((s) => use(s || []), () => use([])); else if (support.current !== undefined && !Array.isArray(support.current)) use([]); return () => { on = false; }; }, [p.language, key]);
+  useEffect(() => { if (first.current) return; view.current?.dispatch({ effects: PART.more.reconfigure(p.extensions || []) }); }, [p.extensions]);
+  useEffect(() => { if (first.current) { first.current = false; return; } view.current?.dispatch({ effects: PART.set.reconfigure(settings(p)) }); }, [p.readOnly, p.lineNumbers, p.wrap, p.code, p.tabSize, p.placeholder, p.label, p.flow, p.spellCheck]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let on = true; const use = (s: Extension) => { if (!on) return; support.current = s; view.current?.dispatch({ effects: PART.lang.reconfigure(s) }); }; if (p.language) languageFor(p.language).then((s) => use(s || []), () => use([])); else if (support.current !== undefined && !Array.isArray(support.current)) use([]); return () => { on = false; }; }, [p.language, key]);
   useLayoutEffect(() => {
     if (p.value === said.current) return; const v = view.current; if (!v) return;
     const go = () => { if (view.current !== v) return; if (v.composing) { setTimeout(go, 120); return; } said.current = now.current.value; replaceText(v, now.current.value); }; go();

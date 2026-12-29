@@ -52,6 +52,8 @@ class TableWidget extends WidgetType {
     td.onkeydown = (e) => {
       const [y, x] = at(); const m = this.model(view, box); const mod = e.ctrlKey || e.metaKey; const go = (yy: number, xx: number) => { e.preventDefault(); focusCell(box, yy, xx); };
       if (mod && /^[zy]$/i.test(e.key)) { e.preventDefault(); e.stopPropagation(); (e.key.toLowerCase() === 'y' || e.shiftKey ? redo : undo)(view); if (document.activeElement === td) td.textContent = td.dataset.text || ''; end(td); }
+      else if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); getSelection()?.selectAllChildren(td); } // the browser would take the whole note
+      else if (mod && /^[bi]$/i.test(e.key) && !e.shiftKey) { e.preventDefault(); const t = e.key.toLowerCase() === 'b' ? '**' : '*'; const sel = getSelection()?.toString() || ''; document.execCommand('insertText', false, sel.startsWith(t) && sel.endsWith(t) && sel.length > t.length * 2 ? sel.slice(t.length, -t.length) : `${t}${sel}${t}`); }
       else if (e.key === 'Tab') { if (e.shiftKey) { if (x) go(y, x - 1); else if (y) go(y - 1, m.head.length - 1); } else if (x < m.head.length - 1) go(y, x + 1); else if (y < m.rows.length) go(y + 1, 0); else { e.preventDefault(); m.rows.push(m.head.map(() => '')); this.change(view, box, m, [y + 1, 0]); } }
       else if (e.key === 'Enter' && !e.isComposing) { if (y < m.rows.length) go(y + 1, x); else { e.preventDefault(); m.rows.push(m.head.map(() => '')); this.change(view, box, m, [y + 1, x]); } }
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leave(view, this.range(view, box), 1); }
@@ -76,7 +78,7 @@ const clean = (td: HTMLElement) => (td.textContent || '').replace(/[\u00a0\n]/g,
 const end = (n: HTMLElement) => { const s = getSelection(); if (s) { s.selectAllChildren(n); s.collapseToEnd(); } };
 const wideModel = (m: Model, at: number) => { m.head.splice(at, 0, ''); m.align.splice(at, 0, ''); m.rows.forEach((r) => r.splice(at, 0, '')); return m; };
 function focusCell(box: HTMLElement, y: number, x: number) { const td = box.querySelector('table')?.rows[y]?.cells[x] as HTMLElement | undefined; if (td) { td.focus(); end(td); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
-function leave(view: EditorView, r: { from: number; to: number }, dir: 1 | -1) { if (dir > 0) { if (r.to >= view.state.doc.length) view.dispatch({ changes: { from: r.to, insert: '\n' } }); view.dispatch({ selection: { anchor: r.to + 1 }, scrollIntoView: true }); } else if (r.from > 0) view.dispatch({ selection: { anchor: r.from - 1 }, scrollIntoView: true }); view.focus(); }
+function leave(view: EditorView, r: { from: number; to: number }, dir: 1 | -1) { if (dir > 0) { const have = /^\n{0,2}/.exec(view.state.sliceDoc(r.to, r.to + 2))![0].length; view.dispatch({ changes: { from: r.to, insert: '\n'.repeat(2 - have) }, selection: { anchor: r.to + 2 }, scrollIntoView: true }); } else if (r.from > 0) view.dispatch({ selection: { anchor: r.from - 1 }, scrollIntoView: true }); view.focus(); }
 
 interface Found { set: DecorationSet; raw: number | null }
 function find(state: EditorState, raw: number | null): Found {

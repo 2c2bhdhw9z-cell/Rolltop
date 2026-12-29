@@ -68,7 +68,7 @@ class Embed extends WidgetType {
 const bullet = Decoration.replace({ widget: new Bullet() }); const rule = Decoration.replace({ widget: new Rule() }); const hide = Decoration.replace({}); const faint = Decoration.mark({ class: 'md-mark' });
 const cls = new Map<string, Decoration>(); const mark = (c: string) => { let d = cls.get(c); if (!d) cls.set(c, (d = Decoration.mark({ class: c }))); return d; };
 const lineCls = new Map<string, Decoration>(); const lineOf = (c: string, style = '') => { const k = `${c}|${style}`; let d = lineCls.get(k); if (!d) lineCls.set(k, (d = Decoration.line({ class: c, ...(style ? { attributes: { style } } : {}) }))); return d; };
-const leadOf = (px: number) => { const k = `lead${px}`; let d = cls.get(k); if (!d) cls.set(k, (d = Decoration.mark({ class: 'md-lead', attributes: { style: `min-width:${px}px` } }))); return d; };
+const leadOf = (px: number, task = false) => { const k = `lead${px}${task}`; let d = cls.get(k); if (!d) cls.set(k, (d = Decoration.mark({ inclusiveStart: true, class: `md-lead${task ? ' is-task' : ''}`, attributes: { style: `min-width:${px}px` } }))); return d; };
 export const STEP = 26;
 const decode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 
@@ -103,7 +103,7 @@ function build(view: EditorView): DecorationSet {
         const inQuote = doc.sliceString(l.from, m.from).includes('>'); const start = inQuote ? m.from : l.from; const px = STEP * (depth + 1); const done = !!marker && /[xX]/.test(doc.sliceString(marker.from, marker.to));
         if (!seen.has(l.from)) { seen.add(l.from); add(lineOf(`md-item${done ? ' is-done' : ''}`, `padding-left:calc(var(--edge-l) + ${px}px);text-indent:-${px}px`), l.from); }
         lines(l.from, ref.to, (k, i) => { if (!i || seen.has(k.from) || !k.text.trim()) return; const inner = syntaxTree(state).resolveInner(k.from + (/^[\s>]*/.exec(k.text)?.[0].length || 0), 1); let li: SyntaxNode | null = inner; while (li && li.name !== 'ListItem') { if (li.name === 'FencedCode' || li.name === 'Table') return; li = li.parent; } if (li && li.from === ref.from) { seen.add(k.from); const ws = /^[ \t]*/.exec(k.text)![0].length; if (ws) add(hide, k.from, k.from + ws); add(lineOf('md-item is-more', `padding-left:calc(var(--edge-l) + ${px}px)`), k.from); } });
-        if (marker) { const at = touched(m.from, marker.to); let te = marker.to; if (doc.sliceString(te, te + 1) === ' ') te++; add(leadOf(px), start, te); if (at) add(faint, m.from, marker.to); else add(Decoration.replace({ widget: new Tick(done) }), m.from, marker.to); }
+        if (marker) { const at = touched(m.from, marker.to); let te = marker.to; if (doc.sliceString(te, te + 1) === ' ') te++; add(leadOf(px, true), start, te); if (at) add(faint, m.from, marker.to); else add(Decoration.replace({ widget: new Tick(done) }), m.from, marker.to); }
         else { add(leadOf(px), start, end); if (n.parent?.name === 'BulletList' && !touched(m.from, m.to)) add(bullet, m.from, m.to); else add(mark('md-number'), m.from, m.to); }
         break;
       }
@@ -151,7 +151,7 @@ const plugin = ViewPlugin.fromClass(class {
   up = () => { if (!this.down) return; this.down = false; if (this.late) { this.late = false; setTimeout(() => { if (this.view.dom.isConnected) this.view.dispatch({ effects: redraw.of(null) }); }, 0); } };
   destroy() { window.removeEventListener('mouseup', this.up, true); }
   update(u: ViewUpdate) {
-    const must = u.docChanged || u.viewportChanged || syntaxTree(u.startState) !== syntaxTree(u.state) || u.transactions.some((t) => t.effects.some((e) => e.is(redraw)));
+    const must = u.docChanged || hostOf(u.startState) !== hostOf(u.state) || u.viewportChanged || syntaxTree(u.startState) !== syntaxTree(u.state) || u.transactions.some((t) => t.effects.some((e) => e.is(redraw)));
     if (must) this.decorations = build(u.view); else if (u.selectionSet || u.focusChanged) { if (this.down) this.late = true; else this.decorations = build(u.view); }
   }
 }, { decorations: (v) => v.decorations, eventHandlers: {

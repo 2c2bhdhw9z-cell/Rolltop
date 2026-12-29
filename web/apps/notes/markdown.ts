@@ -1,12 +1,16 @@
 // The Markdown of Notes: GitHub's, plus [[links]], #tags and ==marked text==.
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { deleteMarkupBackward, insertNewlineContinueMarkupCommand, markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { Prec, type Extension } from '@codemirror/state';
+import { keymap } from '@codemirror/view';
 import type { MarkdownConfig } from '@lezer/markdown';
 import { Tag, tags as t } from '@lezer/highlight';
 import { languages } from '../../kit/editor';
 
 export const wikiTag = Tag.define(); const word = /[\p{L}\p{N}_/-]/u;
 const notesSyntax: MarkdownConfig = {
-  defineNodes: [{ name: 'Wikilink', style: t.link }, { name: 'WikiMark', style: t.processingInstruction }, { name: 'WikiTarget' }, { name: 'WikiAlias' }, { name: 'Hashtag', style: t.labelName }, { name: 'Marked' }, { name: 'MarkedMark', style: t.processingInstruction }],
+  defineNodes: [{ name: 'Wikilink', style: t.link }, { name: 'WikiMark', style: t.processingInstruction }, { name: 'WikiTarget' }, { name: 'WikiAlias' }, { name: 'Hashtag' }, { name: 'Marked' }, { name: 'MarkedMark', style: t.processingInstruction }],
+  // A line right under a list, a quote or a table that does not carry on with it is a paragraph of its own.
+  parseBlock: [{ name: 'NotLazy', endLeaf: (cx, line: any, leaf) => line.depth < cx.depth || (!line.text.includes('|') && leaf.parsers.some((p: any) => p.rows)) }],
   parseInline: [
     { name: 'Wikilink', before: 'Link', parse(cx, next, pos) {
       const embed = next === 33 && cx.char(pos + 1) === 91; if (!(next === 91 || embed)) return -1; const open = pos + (embed ? 1 : 0); if (cx.char(open) !== 91 || cx.char(open + 1) !== 91) return -1;
@@ -25,7 +29,9 @@ const notesSyntax: MarkdownConfig = {
   ],
 };
 const MarkedDelim = { resolve: 'Marked', mark: 'MarkedMark' };
-export const notesMarkdown = () => markdown({ base: markdownLanguage, codeLanguages: languages, extensions: notesSyntax, addKeymap: true, completeHTMLTags: false, pasteURLAsLink: true });
+export const notesMarkdown = () => markdown({ base: markdownLanguage, codeLanguages: languages, extensions: notesSyntax, addKeymap: false, completeHTMLTags: false, pasteURLAsLink: true });
+/** Enter goes on with a list, and on an empty item it steps out of it. */
+export const listKeys: Extension = Prec.high(keymap.of([{ key: 'Enter', run: insertNewlineContinueMarkupCommand({ nonTightLists: false }) }, { key: 'Backspace', run: deleteMarkupBackward }]));
 let parser: ReturnType<typeof notesMarkdown>['language']['parser'] | null = null;
 /** The parser alone, for drawing a note without an editor. */
 export const parseNote = (text: string) => (parser ??= notesMarkdown().language.parser).parse(text);

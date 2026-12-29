@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view';
 import { formatDate, formatTime, dayKey } from '@rt/sdk';
 import { book, nameOf, type Note } from './book';
 import { shortest } from '../../../server/notes-text.js';
+import { enterTable } from './tables';
 import { insertBlock, makeTable, setBlock } from './commands';
 
 const fits = (text: string, q: string) => { const t = text.toLowerCase(); return !q ? 1 : t === q ? 5 : t.startsWith(q) ? 4 : new RegExp(`[^\\p{L}\\p{N}]${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(t) ? 3 : t.includes(q) ? 2 : q.split(/\s+/).every((w) => t.includes(w)) ? 1 : 0; };
@@ -24,7 +25,7 @@ export function noteCompletion(host: CompleteHost) {
   const block = (label: string, detail: string, run: (v: EditorView) => void): Completion => ({ label, detail, apply: (v, _c, from, to) => { v.dispatch({ changes: { from, to } }); run(v); } });
   const blocks: Completion[] = [
     block('Heading 1', '# ', (v) => setBlock(v, 'h1')), block('Heading 2', '## ', (v) => setBlock(v, 'h2')), block('Heading 3', '### ', (v) => setBlock(v, 'h3')), block('List', '- ', (v) => setBlock(v, 'bullets')), block('Numbered list', '1. ', (v) => setBlock(v, 'numbers')), block('Checklist', '- [ ] ', (v) => setBlock(v, 'checks')), block('Quote', '> ', (v) => setBlock(v, 'quote')),
-    block('Table', '3 columns', (v) => insertBlock(v, makeTable(2, 3))), block('Code', '```', (v) => insertBlock(v, '```\u0001\n\n```')), block('Dividing line', '---', (v) => insertBlock(v, '---\n')), block('Picture', 'from the cabinet', () => host.picture()), block('Template', 'choose one', (v) => { const p = v.state.selection.main.head; host.template({ from: p, to: p }); }),
+    block('Table', '3 columns', (v) => { const at = v.state.selection.main.from; insertBlock(v, `${makeTable(2, 3)}\n`); requestAnimationFrame(() => enterTable(v, at)); }), block('Code', '```', (v) => insertBlock(v, '```\u0001\n\n```')), block('Dividing line', '---', (v) => insertBlock(v, '---\n')), block('Picture', 'from the cabinet', () => host.picture()), block('Template', 'choose one', (v) => { const p = v.state.selection.main.head; host.template({ from: p, to: p }); }),
     block('Date', 'today', (v) => put(v, formatDate(new Date()))), block('Time', 'now', (v) => put(v, formatTime(new Date()))), block('Link to today', 'day note', (v) => put(v, `[[${dayKey()}]]`)),
   ];
   const slash = (cx: CompletionContext): CompletionResult | null => { const m = cx.matchBefore(/^\s*\/[\p{L}\p{N} ]{0,20}$/u); if (!m) return null; const at = m.text.indexOf('/'); const q = m.text.slice(at + 1).toLowerCase().trim(); const options = blocks.filter((b) => fits(b.label, q)); return options.length ? { from: m.from + at, filter: false, options } : null; };
