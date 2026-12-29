@@ -6,3 +6,4 @@ export { files, useFolder, useFile, useFilesByEnding, useDocument } from './file
 export type { UseDocument, DocStatus } from './files';
 export { os, useKeys, useUndo, modKey, comboOf } from './desk';
 export * from './format';
+export * from './when';
