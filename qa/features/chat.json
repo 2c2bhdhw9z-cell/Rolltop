@@ -1,0 +1,122 @@
+[
+ {
+  "part": "Chat",
+  "feature": "Talk with one person",
+  "how": "needs a second account; open Chat, click a name under 'People', type and press Enter; the other person gets it without a reload",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Unread number",
+  "how": "let somebody write to you while Chat is closed: its pigeonhole shows the number; it goes away when you open the talk, where a line 'New' stands before the first new message",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "See who is writing and who has read it",
+  "how": "while the other person types, 'Ben is writing' stands above the line; under your last message 'Read' appears, in rooms small pictures of the readers",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Make a room",
+  "how": "click the plus beside Chat, 'New room...', give it a name, tick people, 'Make room'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Open rooms",
+  "how": "make a room with 'Open to everybody' on; somebody else clicks the plus, 'Join an open room...', 'Join'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Formatting, links and names",
+  "how": "type '**bold**', a web address, or @ and the first letters of a name in a room: the person is offered, and sees their name marked",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Answer to one message",
+  "how": "point at a message, click 'Answer' and write: the message you answer stands above yours; click it to go there",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Signs",
+  "how": "point at a message and click a thumb, or the smile for more; click a sign again to take it back",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Change and delete your messages",
+  "how": "press the Up arrow in the empty line to change your last message; right-click a message of yours for 'Delete...'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Send files and pictures",
+  "how": "click the paper clip, or drop or paste a file; pictures show in the talk and open large with a click; a click on a file offers 'Save in Downloads'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Everything that was sent",
+  "how": "click 'About this conversation' (the i): people of the room and all files; click a file to go to its message",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Add and take out people",
+  "how": "in 'About this conversation' click 'Add people'; as the owner use the three dots beside a name to take somebody out",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Drafts stay with their talk",
+  "how": "write half a message, open another talk: the list says 'Draft:'; come back, or reload the page, and it is still there",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Search everywhere",
+  "how": "type a word in 'Find people and messages': messages of all your talks are listed; a click goes to the place",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Search in one talk",
+  "how": "press Ctrl+F in a talk, type a word, Enter goes to the next one",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Read far back",
+  "how": "scroll up in a long talk: earlier messages come in without a jump; new ones are counted on the button 'To the newest'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Mark as unread",
+  "how": "right-click a message of somebody else, 'Not read from here on': the number is back",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Keep on top, keep quiet, put away",
+  "how": "right-click a talk in the list",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Make a task or a letter of a message",
+  "how": "right-click a message, 'Make a task of this' or 'Write a letter about this'",
+  "status": "built"
+ },
+ {
+  "part": "Chat",
+  "feature": "Nothing is lost without a connection",
+  "how": "disconnect the network, send a message: it says 'Not sent' and has a button 'Try again'",
+  "status": "built"
+ }
+]

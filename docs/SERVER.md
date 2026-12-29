@@ -88,6 +88,7 @@ To make a collection findable and tieable, add a line to `server/sources.js`: `{
 | DELETE `/rooms/:id/members/:userId` | | `me` leaves; others only by the owner |
 | GET `/rooms/:id/messages?before=&after=&around=&limit=` | | `{ messages, more, moreAfter }`, oldest first; the three are `seq` numbers |
 | POST `/rooms/:id/messages` | `{ text?, files?: [fileId], replyTo?, key? }` | `{ message }`; the same `key` again gives the same message |
+| GET `/rooms/:id/files` | | `{ files: [{ id, name, mime, size, seq, messageId, userId, createdAt }] }`, newest first |
 | PATCH, DELETE `/messages/:id` | `{ text }` | `{ message }`, own messages only |
 | POST `/messages/:id/react` | `{ emoji }` | `{ message }`, on and off |
 | POST `/rooms/:id/read` | `{ seq?, unread? }` | `{ unread, readSeq }` |
