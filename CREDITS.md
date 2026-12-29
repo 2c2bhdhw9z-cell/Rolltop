@@ -1,0 +1,14 @@
+# Credits
+
+Everything not named here was written for Rolltop by its team of agents.
+
+| What | Used for | License |
+|---|---|---|
+| [React](https://react.dev) and React DOM | user interface | MIT |
+| [esbuild](https://esbuild.github.io) | bundling at start | MIT |
+| [ws](https://github.com/websockets/ws) | live updates on the server | MIT |
+| [TypeScript](https://www.typescriptlang.org), @types/react, @types/react-dom | checking the code while building it | Apache-2.0, MIT |
+| [Zilla Slab](https://github.com/mozilla/zilla-slab) through Fontsource | headings | OFL-1.1 |
+| [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/) through Fontsource | text and code | OFL-1.1 |
+
+The icons, the synthesiser sounds, the card and chess drawings and all sample content are our own.
