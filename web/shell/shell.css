@@ -3,8 +3,6 @@ html { font-size: calc(14px * var(--scale, 1)); }
 body { overflow: hidden; overscroll-behavior: none; }
 #root { height: 100%; }
 .rt-desk { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--desk); color: var(--ink); font: 1rem/1.45 var(--font-ui); --edge: color-mix(in srgb, var(--cabinet) 60%, #000); --on-cab: #F4F1EA; --on-cab-2: color-mix(in srgb, #F4F1EA 74%, var(--cabinet)); --drop: color-mix(in srgb, var(--desk) 38%, #120c14); }
-.rt-desk button { font: inherit; color: inherit; }
-.rt-desk :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
 /* hutch */
 .rt-hutch { position: relative; z-index: 700; display: flex; align-items: stretch; height: 68px; flex: none; padding: 0 10px 0 0; background: var(--cabinet); color: var(--on-cab); box-shadow: 0 3px 0 var(--edge), 3px 9px 14px -4px color-mix(in srgb, var(--drop) 55%, transparent); padding-top: env(safe-area-inset-top); box-sizing: content-box; }

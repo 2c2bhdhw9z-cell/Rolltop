@@ -331,3 +331,14 @@
 :where(.rk-versions li small) { color: var(--ink-2); font-size: var(--t-12); }
 :where(.rk-version-text) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-13); line-height: 1.5; padding: 12px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-paper); user-select: text; -webkit-user-select: text; }
 :where(.rk-version-image) { margin: 0 auto; max-height: 60vh; }
+
+/* ---- editor.tsx: CodeMirror and its find bar ---- */
+.rk-editor { height: 100%; min-width: 0; }
+.rk-editor.is-flow { height: auto; }
+.rk-findbar { display: grid; gap: 6px; padding: 8px 10px; font: var(--t-14)/1.4 var(--font-ui); }
+.rk-findbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rk-findbar input { flex: 1 1 150px; max-width: 280px; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--field); color: var(--ink); }
+.rk-findbar input:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+.rk-findbar-btn.is-flag { min-width: 32px; padding: 0 7px; color: var(--ink-2); }
+.rk-findbar-btn.is-flag[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.rk-findbar-count { min-width: 84px; color: var(--ink-2); font-size: var(--t-13); font-variant-numeric: tabular-nums; }

@@ -30,18 +30,18 @@ export const files = {
   emptyTrash: async () => (await api.del('files/trash')).removed as number,
   starred: async () => (await api.get('files/starred')).items as FileNode[],
   recent: async (limit = 40) => (await api.get(`files/recent?limit=${limit}`)).items as FileNode[],
-  search: async (q: string, limit = 50) => (await api.get(`files/search?q=${enc(q)}&limit=${limit}`)).items as FileNode[],
+  search: async (q: string, limit = 50, within?: string) => (await api.get(`files/search?q=${enc(q)}&limit=${limit}${within ? `&in=${enc(within)}` : ''}`)).items as FileNode[],
   usage: () => api.get('files/usage'),
   versions: async (id: string) => (await api.get(item(id, '/versions'))) as { current: FileNode; versions: FileVersion[] },
   versionUrl: (id: string, rev: number) => `/api/${item(id, `/versions/${rev}`)}`,
   versionText: async (id: string, rev: number) => { const r = await fetch(files.versionUrl(id, rev)); if (!r.ok) throw new ApiError(r.status, 'not_found', 'That earlier copy was not found.'); return r.text(); },
   restoreVersion: async (id: string, rev: number) => (await api.post(item(id, `/versions/${rev}/restore`))).node as FileNode,
   /** Upload with progress. */
-  upload: (parent: string, file: File, o: { onConflict?: 'rename' | 'replace' | 'fail'; onProgress?: (part: number) => void; name?: string } = {}) => new Promise<FileNode>((done, bad) => {
+  upload: (parent: string, file: File, o: { onConflict?: 'rename' | 'replace' | 'fail'; onProgress?: (part: number) => void; name?: string; signal?: AbortSignal } = {}) => new Promise<FileNode>((done, bad) => {
     const x = new XMLHttpRequest(); x.open('POST', `/api/files/create?in=${enc(parent)}&name=${enc(o.name || file.name)}&conflict=${o.onConflict || 'rename'}`); x.setRequestHeader('X-Rolltop-Client', clientId); x.setRequestHeader('Content-Type', 'application/octet-stream');
     x.upload.onprogress = (e) => e.lengthComputable && o.onProgress?.(e.loaded / e.total);
     x.onload = () => { let r: any = {}; try { r = JSON.parse(x.responseText); } catch {} if (x.status < 300) done(r.node); else bad(new ApiError(x.status, r.error || 'http', r.message || 'The upload failed.')); };
-    x.onerror = () => bad(new ApiError(0, 'offline', 'The desk cannot be reached.')); x.send(file);
+    x.onerror = () => bad(new ApiError(0, 'offline', 'The desk cannot be reached.')); x.onabort = () => bad(new ApiError(0, 'stopped', 'The upload was stopped.')); if (o.signal?.aborted) { bad(new ApiError(0, 'stopped', 'The upload was stopped.')); return; } o.signal?.addEventListener('abort', () => x.abort(), { once: true }); x.send(file);
   }),
 };
 async function rawBlob(id: string): Promise<Blob> { const r = await fetch(files.url(id), { credentials: 'same-origin' }); if (!r.ok) { const e = await r.json().catch(() => ({})); throw new ApiError(r.status, e.error || 'http', e.message || 'That file could not be read.'); } return r.blob(); }

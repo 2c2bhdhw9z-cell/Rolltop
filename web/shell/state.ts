@@ -80,5 +80,7 @@ export const appsFor = (n: { name: string; kind: string; mime: string | null }):
   const l = n.name.toLowerCase(); const end = endingOf(l); const own = getSetting<Record<string, string>>('desk.defaults', {})[end]; const rank = (id: string) => (id === own ? 2 : PREFER[end] === id ? 1 : 0);
   return apps.map((a) => ({ a, at: (a.opens || []).findIndex((e) => l.endsWith(e)) })).filter((x) => x.at >= 0).sort((p, q) => rank(q.a.id) - rank(p.a.id) || p.at - q.at).map((x) => x.a);
 };
+/** The app that opens an ending as long as the person has not chosen another. */
+export const usualApp = (end: string): Manifest | undefined => { const all = apps.map((a) => ({ a, at: (a.opens || []).findIndex((e) => end.endsWith(e)) })).filter((x) => x.at >= 0); return (all.find((x) => x.a.id === PREFER[end]) || all.sort((p, q) => p.at - q.at)[0])?.a; };
 /** Who opens an ending first when several apps can. */
 const PREFER: Record<string, string> = { '.md': 'notes', '.txt': 'write', '.csv': 'sheets', '.png': 'photos', '.jpg': 'photos', '.jpeg': 'photos', '.webp': 'photos', '.gif': 'photos', '.svg': 'photos', '.pdf': 'reader', '.html': 'code', '.json': 'code', '.js': 'code', '.css': 'code', '.wav': 'player', '.mp3': 'player' };
