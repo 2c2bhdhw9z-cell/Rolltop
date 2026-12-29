@@ -1,0 +1,77 @@
+import { createReadStream, statSync } from 'node:fs';
+import { q, json } from '../db.js';
+import { fail, notFound } from '../http.js';
+import * as F from '../files.js';
+
+export function sendBlob(ctx, { hash, mime, name, download }) {
+  const { req, res } = ctx; const path = F.blobFile(hash); let size; try { size = statSync(path).size; } catch { notFound('The content'); }
+  const etag = `"${hash.slice(0, 32)}"`;
+  const headers = { 'Content-Type': F.isText(mime) && !/charset/.test(mime) ? `${mime}; charset=utf-8` : mime || 'application/octet-stream', ETag: etag, 'Cache-Control': 'private, no-cache', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', 'Cross-Origin-Resource-Policy': 'same-origin',
+    // A file must never run as part of the desk.
+    'Content-Security-Policy': "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; font-src data:",
+    'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(name || 'file').replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}` };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers).end(); return; }
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    let a = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])); let b = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    if (a > b || a >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end(); return; }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
+    if (req.method === 'HEAD') res.end(); else createReadStream(path, { start: a, end: b }).pipe(res); return;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': size }); if (req.method === 'HEAD') res.end(); else createReadStream(path).pipe(res);
+}
+
+export default function files(app) {
+  const me = (ctx) => ctx.user.id;
+  const find = (ctx, ref) => { const n = String(ref || 'root').startsWith('/') ? F.byPath(me(ctx), ref) : F.row(me(ctx), ref); if (!n) notFound('That folder'); return n; };
+  app.get('/api/files/list', (ctx) => {
+    const p = find(ctx, ctx.query.get('in')); if (p.kind !== 'folder') fail(400, 'wrong_kind', 'That is not a folder.');
+    const items = q("SELECT n.*, (SELECT COUNT(*) FROM nodes k WHERE k.parent_id = n.id AND k.trashed_at IS NULL) AS kids FROM nodes n WHERE n.user_id = ? AND n.parent_id = ? AND n.trashed_at IS NULL ORDER BY n.kind DESC, n.name COLLATE NOCASE").all(me(ctx), p.id);
+    return { folder: F.view(p), items: items.map((n) => ({ ...F.view(n), ...(n.kind === 'folder' ? { count: n.kids } : {}) })) };
+  });
+  app.get('/api/files/tree', (ctx) => ({ folders: q("SELECT * FROM nodes WHERE user_id = ? AND kind = 'folder' AND trashed_at IS NULL ORDER BY name COLLATE NOCASE").all(me(ctx)).map(F.view) }));
+  app.get('/api/files/path', (ctx) => { const n = F.byPath(me(ctx), ctx.query.get('path') || '/'); if (!n) notFound('That path'); return { node: F.view(n) }; });
+  app.get('/api/files/recent', (ctx) => ({ items: q("SELECT * FROM nodes WHERE user_id = ? AND kind = 'file' AND trashed_at IS NULL ORDER BY modified_at DESC LIMIT ?").all(me(ctx), Math.min(200, Number(ctx.query.get('limit')) || 40)).map(F.view) }));
+  app.get('/api/files/starred', (ctx) => ({ items: q('SELECT * FROM nodes WHERE user_id = ? AND starred = 1 AND trashed_at IS NULL ORDER BY name COLLATE NOCASE').all(me(ctx)).map(F.view) }));
+  app.get('/api/files/trash', (ctx) => ({ items: q('SELECT * FROM nodes WHERE user_id = ? AND trash_root = 1 AND trashed_at IS NOT NULL ORDER BY trashed_at DESC').all(me(ctx)).map(F.view) }));
+  app.del('/api/files/trash', (ctx) => { const all = q('SELECT id FROM nodes WHERE user_id = ? AND trash_root = 1 AND trashed_at IS NOT NULL').all(me(ctx)); for (const n of all) F.destroy(me(ctx), n.id, ctx.client); return { removed: all.length }; });
+  app.get('/api/files/by-ending', (ctx) => {
+    const ends = String(ctx.query.get('endings') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 40); if (!ends.length) return { items: [] };
+    const cond = ends.map(() => 'lower(name) LIKE ?').join(' OR ');
+    return { items: q(`SELECT * FROM nodes WHERE user_id = ? AND kind = 'file' AND trashed_at IS NULL AND (${cond}) ORDER BY modified_at DESC LIMIT 5000`).all(me(ctx), ...ends.map((e) => `%${e.replace(/[%_]/g, '')}`)).map(F.view) };
+  });
+  app.get('/api/files/usage', (ctx) => {
+    const r = q("SELECT COUNT(*) files, COALESCE(SUM(size),0) bytes FROM nodes WHERE user_id = ? AND kind = 'file' AND trashed_at IS NULL").get(me(ctx));
+    const t = q("SELECT COUNT(*) files, COALESCE(SUM(size),0) bytes FROM nodes WHERE user_id = ? AND kind = 'file' AND trashed_at IS NOT NULL").get(me(ctx));
+    const v = q('SELECT COUNT(*) files, COALESCE(SUM(v.size),0) bytes FROM versions v JOIN nodes n ON n.id = v.node_id WHERE n.user_id = ?').get(me(ctx));
+    const kinds = q("SELECT CASE WHEN mime LIKE 'image/%' THEN 'Pictures' WHEN mime LIKE 'audio/%' THEN 'Sound' WHEN mime LIKE 'video/%' THEN 'Video' WHEN mime LIKE 'text/%' OR mime LIKE '%json' OR mime LIKE '%pdf' THEN 'Documents' ELSE 'Other' END kind, COUNT(*) files, SUM(size) bytes FROM nodes WHERE user_id = ? AND kind = 'file' AND trashed_at IS NULL GROUP BY 1 ORDER BY 3 DESC").all(me(ctx));
+    return { ...r, trash: t, versions: v, kinds };
+  });
+  app.get('/api/files/search', (ctx) => {
+    const words = String(ctx.query.get('q') || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; if (!words.length) return { items: [] };
+    const match = words.slice(0, 12).map((w) => `"${w}"*`).join(' ');
+    const rows = q("SELECT n.*, snippet(files_fts, 3, '\u0001', '\u0002', '…', 14) AS snip FROM files_fts JOIN nodes n ON n.id = files_fts.node_id WHERE files_fts MATCH ? AND files_fts.user_id = ? AND n.trashed_at IS NULL ORDER BY bm25(files_fts, 0, 0, 8, 1) LIMIT ?").all(match, me(ctx), Math.min(200, Number(ctx.query.get('limit')) || 50));
+    return { items: rows.map((n) => ({ ...F.view(n), snippet: n.snip })) };
+  });
+  app.post('/api/files/folder', async (ctx) => { const b = await ctx.json(); return { node: F.view(F.mkdir(me(ctx), b.parentId, b.name, ctx.client)) }; });
+  app.post('/api/files/ensure', async (ctx) => { const b = await ctx.json(); return { node: F.view(F.ensure(me(ctx), b.path, ctx.client)) }; });
+  app.post('/api/files/create', async (ctx) => {
+    const p = find(ctx, ctx.query.get('in')); const name = F.cleanName(ctx.query.get('name')); const oc = ctx.query.get('conflict') || 'rename';
+    const blob = await F.saveStream(ctx.req);
+    return { node: F.view(F.create(me(ctx), p.id, name, blob, { onConflict: ['rename', 'replace', 'fail'].includes(oc) ? oc : 'rename', from: ctx.client })) };
+  });
+  app.get('/api/files/item/:id', (ctx) => ({ node: F.view(F.need(me(ctx), ctx.params.id)) }));
+  app.patch('/api/files/item/:id', async (ctx) => ({ node: F.view(F.update(me(ctx), ctx.params.id, await ctx.json(), ctx.client)) }));
+  app.del('/api/files/item/:id', (ctx) => { F.destroy(me(ctx), ctx.params.id, ctx.client); return { ok: true }; });
+  app.post('/api/files/item/:id/copy', async (ctx) => { const b = await ctx.json(); return { node: F.view(F.copy(me(ctx), ctx.params.id, b.parentId, ctx.client, b.name)) }; });
+  app.post('/api/files/item/:id/trash', (ctx) => ({ node: F.view(F.trash(me(ctx), ctx.params.id, ctx.client)) }));
+  app.post('/api/files/item/:id/restore', (ctx) => ({ node: F.view(F.restore(me(ctx), ctx.params.id, ctx.client)) }));
+  app.get('/api/files/item/:id/content', (ctx) => { const n = F.need(me(ctx), ctx.params.id, 'file'); sendBlob(ctx, { hash: n.blob, mime: n.mime, name: n.name, download: ctx.query.has('download') }); });
+  app.put('/api/files/item/:id/content', async (ctx) => {
+    F.need(me(ctx), ctx.params.id, 'file'); const rev = ctx.query.get('rev'); const blob = await F.saveStream(ctx.req);
+    return { node: F.view(F.write(me(ctx), ctx.params.id, blob, { rev: rev === null ? undefined : rev, from: ctx.client, keep: ctx.query.has('keep') })) };
+  });
+  app.get('/api/files/item/:id/versions', (ctx) => { const n = F.need(me(ctx), ctx.params.id, 'file'); return { current: F.view(n), versions: q('SELECT rev, size, saved_at FROM versions WHERE node_id = ? ORDER BY rev DESC').all(n.id).map((v) => ({ rev: v.rev, size: v.size, savedAt: v.saved_at })) }; });
+  app.get('/api/files/item/:id/versions/:rev', (ctx) => { const n = F.need(me(ctx), ctx.params.id, 'file'); const v = q('SELECT * FROM versions WHERE node_id = ? AND rev = ?').get(n.id, Number(ctx.params.rev)); if (!v) notFound('That earlier copy'); sendBlob(ctx, { hash: v.blob, mime: n.mime, name: n.name, download: ctx.query.has('download') }); });
+  app.post('/api/files/item/:id/versions/:rev/restore', (ctx) => { const n = F.need(me(ctx), ctx.params.id, 'file'); const v = q('SELECT * FROM versions WHERE node_id = ? AND rev = ?').get(n.id, Number(ctx.params.rev)); if (!v) notFound('That earlier copy'); return { node: F.view(F.write(me(ctx), n.id, { hash: v.blob, size: v.size }, { keep: true })) }; });
+}

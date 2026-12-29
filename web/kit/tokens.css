@@ -1,0 +1,237 @@
+/* Rolltop tokens. Day on :root, lamplight under [data-light="lamp"]. See docs/DESIGN.md. */
+@import '@fontsource/zilla-slab/600.css';
+@import '@fontsource/zilla-slab/700.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/index.css';
+
+:root {
+  color-scheme: light;
+
+  /* furniture */
+  --desk: #E8B4B4;
+  --cabinet: #1F4A41;
+  --cabinet-2: #2C6156;
+  --on-cabinet: #F2F6F3;
+  --on-cabinet-2: #C5D8D1;
+
+  /* paper */
+  --paper: #FCFCFA;
+  --paper-2: #F1F3F1;
+  --paper-3: #E3E8E5;
+  --field: #FFFFFF;
+
+  /* ink */
+  --ink: #1A2338;
+  --ink-2: #525C70;
+  --line: #D3D9D6;
+  --line-2: #9AA5A2;   /* edges of things you can type in or tick */
+  --edge: #B4BEBA;     /* lower edge of a key */
+
+  /* action */
+  --accent: #24418E;
+  --on-accent: #FFFFFF;
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--paper));
+  --accent-edge: color-mix(in srgb, var(--accent) 72%, #000000);
+  --brass: #B9811A;
+  --on-brass: #1A1405;
+  --brass-soft: color-mix(in srgb, var(--brass) 18%, var(--paper));
+
+  /* states */
+  --good: #1E7A4C;
+  --warn: #9A6200;
+  --bad: #B3261E;
+  --on-bad: #FFFFFF;
+  --good-soft: color-mix(in srgb, var(--good) 12%, var(--paper));
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--paper));
+  --bad-soft: color-mix(in srgb, var(--bad) 10%, var(--paper));
+
+  /* app tones */
+  --tone-moss: #4C6A2C;
+  --tone-sky: #22668F;
+  --tone-plum: #6E3B72;
+  --tone-rust: #A04526;
+  --tone-brass: #855B0B;
+  --tone-ink: #2B3654;
+  --tone-rose: #A8385C;
+  --tone-teal: #17696A;
+  --on-tone-moss: #FFFFFF;
+  --on-tone-sky: #FFFFFF;
+  --on-tone-plum: #FFFFFF;
+  --on-tone-rust: #FFFFFF;
+  --on-tone-brass: #FFFFFF;
+  --on-tone-ink: #FFFFFF;
+  --on-tone-rose: #FFFFFF;
+  --on-tone-teal: #FFFFFF;
+
+  /* shadows fall down and to the right, in a deep shade of the desk */
+  --shade: 96 38 48;
+  --shadow-1: 1px 1px 2px rgb(var(--shade) / .18);
+  --shadow-2: 2px 4px 10px rgb(var(--shade) / .20), 1px 1px 2px rgb(var(--shade) / .16);
+  --shadow-3: 5px 9px 22px rgb(var(--shade) / .26), 1px 2px 4px rgb(var(--shade) / .18);
+  --shadow-4: 9px 16px 38px rgb(var(--shade) / .32), 2px 3px 7px rgb(var(--shade) / .20);
+  --veil: rgb(58 34 42 / .34);
+}
+
+[data-light='lamp'] {
+  color-scheme: dark;
+
+  --desk: #2A1E26;
+  --cabinet: #13302B;
+  --cabinet-2: #1C433B;
+  --on-cabinet: #E4ECE8;
+  --on-cabinet-2: #A3BDB4;
+
+  --paper: #1D2226;
+  --paper-2: #252B30;
+  --paper-3: #313940;
+  --field: #171B1F;
+
+  --ink: #E9ECEF;
+  --ink-2: #A9B2BD;
+  --line: #38414A;
+  --line-2: #6C7884;
+  --edge: #121619;
+
+  --accent: #9DB5FF;
+  --on-accent: #101B3A;
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--paper));
+  --accent-edge: color-mix(in srgb, var(--accent) 62%, #000000);
+  --brass: #E0AE4B;
+  --on-brass: #1A1405;
+
+  --good: #6CCB95;
+  --warn: #F0B95A;
+  --bad: #FF8F85;
+  --on-bad: #33100C;
+
+  --tone-moss: #A9C67C;
+  --tone-sky: #8CC4EC;
+  --tone-plum: #D6A6DA;
+  --tone-rust: #F0A081;
+  --tone-brass: #E0AE4B;
+  --tone-ink: #BCC7E0;
+  --tone-rose: #F29DB6;
+  --tone-teal: #7ACFCB;
+  --on-tone-moss: #18210C;
+  --on-tone-sky: #0B202E;
+  --on-tone-plum: #2A132C;
+  --on-tone-rust: #34140A;
+  --on-tone-brass: #2A1D03;
+  --on-tone-ink: #151C2D;
+  --on-tone-rose: #360F1D;
+  --on-tone-teal: #082625;
+
+  --shade: 8 3 7;
+  --shadow-1: 1px 1px 2px rgb(var(--shade) / .5);
+  --shadow-2: 2px 4px 10px rgb(var(--shade) / .5), 1px 1px 2px rgb(var(--shade) / .4);
+  --shadow-3: 5px 9px 22px rgb(var(--shade) / .58), 1px 2px 4px rgb(var(--shade) / .45);
+  --shadow-4: 9px 16px 38px rgb(var(--shade) / .66), 2px 3px 7px rgb(var(--shade) / .5);
+  --veil: rgb(8 5 9 / .55);
+}
+
+:root {
+  /* type */
+  --font-ui: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-slab: 'Zilla Slab', 'Rockwell', Georgia, serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', 'Atkinson Hyperlegible Mono', ui-monospace, Consolas, monospace;
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-20: 20px;
+  --t-26: 26px;
+  --t-34: 34px;
+  --lh: 1.45;
+  --lh-tight: 1.2;
+
+  /* spacing, steps of 4 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* shape */
+  --r-paper: 3px;
+  --r-ctl: 5px;
+
+  /* control heights; a finger needs more room (below) */
+  --ctl: 36px;
+  --ctl-s: 32px;
+  --row: 36px;
+
+  /* motion */
+  --fast: 120ms;
+  --mid: 180ms;
+  --slow: 220ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+
+  /* layers */
+  --z-desk: 0;
+  --z-window: 10;
+  --z-cabinet: 5000;
+  --z-panel: 6000;
+  --z-dialog: 7000;
+  --z-menu: 8000;
+  --z-toast: 8500;
+  --z-tip: 9000;
+  --z-lid: 10000;
+
+  accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  :root { --ctl: 40px; --ctl-s: 40px; --row: 44px; }
+}
+
+/* ---- base ---- */
+:where(*, *::before, *::after) { box-sizing: border-box; }
+:where(html, body) { margin: 0; height: 100%; }
+:where(body) {
+  font-family: var(--font-ui);
+  font-size: var(--t-14);
+  line-height: var(--lh);
+  color: var(--ink);
+  background: var(--desk);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(h1, h2, h3, h4, h5, h6) { margin: 0; font-family: var(--font-slab); font-weight: 600; line-height: var(--lh-tight); text-wrap: balance; }
+:where(h1) { font-size: var(--t-26); }
+:where(h2) { font-size: var(--t-20); }
+:where(h3, h4, h5, h6) { font-size: var(--t-16); }
+:where(p, ul, ol, dl, dd, figure, blockquote, pre) { margin: 0; }
+:where(ul, ol) { padding: 0; }
+:where(ul[class], ol[class], menu) { list-style: none; }
+:where(a) { color: var(--accent); text-underline-offset: 2px; }
+:where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; margin: 0; }
+:where(button) { background: none; border: 0; padding: 0; text-align: inherit; cursor: default; touch-action: manipulation; }
+:where(img, svg, video, canvas) { display: block; max-width: 100%; }
+:where(code, kbd, samp, pre) { font-family: var(--font-mono); font-size: .95em; }
+:where(table) { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:where(hr) { border: 0; border-top: 1px solid var(--line); margin: var(--s-4) 0; }
+:where([hidden]) { display: none !important; }
+:where(input, textarea)::placeholder { color: var(--ink-2); opacity: 1; }
+
+:where(:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+:where([tabindex='-1']:focus-visible) { outline: none; }
+::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 0ms; --mid: 0ms; --slow: 0ms; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* The shell sets this when the user turns motion off in Settings. */
+[data-motion='off'] { --fast: 0ms; --mid: 0ms; --slow: 0ms; }
+[data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
