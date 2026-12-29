@@ -41,6 +41,8 @@ export class Calc {
   }
   /** Works out the formulas with today's date or chance in them again. */
   refresh() { this.pass++; this.cache.clear(); this.live.forEach((n) => this.spreadNode(n)); this.run(); this.version++; }
+  /** The clock went on: only formulas with NOW, or with TODAY on a new day, change. */
+  tick(day: boolean): boolean { const l = [...this.live].filter((n) => /\bNOW\(/i.test(n.f) || (day && /\bTODAY\(/i.test(n.f))); if (!l.length) return false; this.pass++; this.cache.clear(); l.forEach((n) => this.spreadNode(n)); this.run(); this.version++; return true; }
   get hasLive() { return this.live.size > 0; }
 
   private diff(a: Sheet | null, b: Sheet, f: (r: number, c: number, x: Cell | undefined, y: Cell | undefined) => void) {
