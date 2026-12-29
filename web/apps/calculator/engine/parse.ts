@@ -153,6 +153,7 @@ class Parser {
   }
   postfix(a: Node): Node {
     for (;;) {
+      if (!this.o.graph && a.t !== 'q' && a.t !== 'date' && a.t !== 'time' && a.t !== 'day' && this.toks[this.i - 1]?.t !== 'num' && this.unitAt() && this.w() && this.isInch(0) && !this.isTo(1) && this.op(1) !== '(') { a = { t: 'q', a, u: this.unit()! }; continue; }
       if (this.op() === '!') { this.i++; a = { t: 'fact', a }; continue; }
       if (this.op() === '%' || this.op() === '‰' || (this.w() === 'percent' && !this.o.graph)) { const mille = this.op() === '‰'; this.i++; a = { t: 'pct', a: mille ? { t: 'bin', op: '/', a, b: { t: 'num', v: int(10) } } : a }; continue; }
       return a;
@@ -168,6 +169,7 @@ class Parser {
     if (['quarters', 'thirds', 'halves'].includes(w.toLowerCase())) { this.i++; a = { t: 'bin', op: '/', a, b: { t: 'num', v: int(w[0] === 'q' ? 4 : w[0] === 't' ? 3 : 2) } }; }
     return a;
   }
+  isTo(k: number) { return ['until', 'since', 'between'].includes(this.w(k)); }
   isInch(k: number) { // is the "in" at k an inch, not the word?
     if (this.w(k) !== 'in') return true; const n = this.toks[this.i + k + 1]; if (!n) return true; if (n.t === 'op') return n.op !== '%'; if (n.t === 'word') return ['in', 'to', 'as', 'into', 'and', 'x', 'per', 'plus', 'minus', 'times'].includes(n.w.toLowerCase()); return n.t === 'num' && false;
   }
@@ -221,4 +223,6 @@ class Parser {
   argument(t: Tok): Node { if (!this.cur) this.fail(`${t.text} of what?`, t); let a = this.unary(); while (this.starts() && !(this.cur!.t === 'word' && FUNCS.includes(this.w())) && this.op() !== '(') a = { t: 'bin', op: '*', a, b: this.unary() }; return a; }
 }
 export const parse = (src: string, o: ParseOptions = {}, from = 0): Node => { const toks = lex(src, o, from); const p = new Parser(toks, o); if (!p.toks.length) throw new CalcError('Nothing to work out'); return p.line(); };
+/** A line that starts with − on its own, with nothing above to take away from. */
+export const parseAlone = (toks: Tok[], o: ParseOptions = {}): Node | null => { const p = new Parser(toks, o); if (p.op() !== '-' && p.op() !== '+') return null; try { return p.done(p.top()); } catch { return null; } };
 export const parseTokens = (toks: Tok[], o: ParseOptions = {}): Node => new Parser(toks, o).line();

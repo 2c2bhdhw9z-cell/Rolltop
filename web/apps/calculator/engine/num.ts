@@ -126,7 +126,7 @@ export function showNum(a: Num, st: NumStyle = PLAIN): string {
     if (whole === null || whole.length > 21) return minus + sci(m, digits, st);
   }
   if (whole !== null && st.places === null) return minus + grouped(whole, st.group);
-  const places = st.places ?? Math.max(0, Math.min(18, digits - Math.max(1, (m.n / m.d).toString().length)));
+  const places = st.places ?? Math.max(0, Math.min(18, digits - (m.n < m.d ? 0 : (m.n / m.d).toString().length)));
   const r = round(m, places) as Frac; const all = ((r.n * 10n ** BigInt(places)) / r.d).toString().padStart(places + 1, '0');
   const i = places ? all.slice(0, -places) : all; let f = places ? all.slice(-places) : ''; if (st.places === null) f = f.replace(/0+$/, '');
   return (r.n === 0n ? '' : minus) + grouped(i, st.group) + (f ? st.decimal + f : '');

@@ -22,9 +22,9 @@ const NUMP = /(?:\d{1,3}(?:[ \u00a0\u202f\u2009']\d{3})+(?!\d)|\d+)(?:\.\d+)?|\.
 const NUMP_G = /\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?/y;
 const NUMC = /(?:\d{1,3}(?:[.\u00a0\u202f\u2009' ]\d{3})+(?!\d)|\d+)(?:,\d+)?/y;
 const EXP = /[eE][+-]?\d+(?![\p{L}\d])/uy;
-const WORD = /[\p{L}_][\p{L}\p{N}_]*/uy;
+const WORD = /[\p{L}_][\p{L}\p{Nd}_]*/uy;
 const OPS: Record<string, string> = { '−': '-', '–': '-', '×': '*', '·': '*', '⋅': '*', '∙': '*', '÷': '/', '²': '^2', '³': '^3', '**': '^', '&': 'and', '|': 'or', '~': 'not' };
-const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}_]/u.test(c);
+const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{Nd}_]/u.test(c);
 
 export function days(y: number, m: number) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 
