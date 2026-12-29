@@ -1,5 +1,5 @@
 // Small helpers shared by the routes.
-import { q, json } from './db.js';
+import { q, json, now } from './db.js';
 import { fail } from './http.js';
 
 /** A setting of one user, or the default. */
@@ -24,3 +24,8 @@ export const argsJson = (v) => {
 };
 export const idList = (v, max = 5000) => { if (!Array.isArray(v)) fail(400, 'invalid', 'A list of ids is missing.'); return [...new Set(v.filter((x) => typeof x === 'string' && x))].slice(0, max); };
 export const int = (v, d, min, max) => { const n = v === null || v === undefined || v === '' ? NaN : Math.trunc(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d; };
+/** Runs `run` when `next()` (ms, or null) is due, and looks at least every 20 seconds: clocks can be changed, machines can sleep. Call the answer after a change. */
+export function scheduler(name, next, run) {
+  let t; const arm = () => { clearTimeout(t); let at = null; try { run(); at = next(); } catch (e) { console.error(name, e); } t = setTimeout(arm, at === null ? 20000 : Math.min(20000, Math.max(50, at - now()))); t.unref(); };
+  t = setTimeout(arm, 300); t.unref(); return () => { clearTimeout(t); t = setTimeout(arm, 0); t.unref(); };
+}

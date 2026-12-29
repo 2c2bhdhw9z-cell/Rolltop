@@ -2,7 +2,7 @@
 import { db, q, uid, now, tx, json } from '../db.js';
 import { fail, notFound } from '../http.js';
 import { live } from '../live.js';
-import { setting, text, appId, argsJson, idList } from '../lib.js';
+import { setting, text, appId, argsJson, idList, scheduler } from '../lib.js';
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS notices (
@@ -31,7 +31,7 @@ function keep(userId, { title, body, app, args, key }) {
 }
 function push(userId, r, quiet) {
   const muted = setting(userId, 'desk.muted', []); const silent = !!quiet || (Array.isArray(muted) && !!r.app && muted.includes(r.app));
-  live.send(userId, { type: 'notice', notice: view(r), ...(silent ? { silent: true } : {}), ...(r.key ? { key: r.key } : {}) });
+  live.send(userId, { type: 'notice', notice: { ...view(r), ...(silent ? { silent: true } : {}) }, ...(silent ? { silent: true } : {}), ...(r.key ? { key: r.key } : {}) });
 }
 /** Put a notice in somebody's bell and tell their open pages. The same `key` replaces the earlier notice. `quiet`: kept, but nothing pops up. */
 export function notify(userId, n) { const r = keep(userId, n); push(userId, r, n.quiet); return view(r); }
@@ -39,7 +39,6 @@ export function notify(userId, n) { const r = keep(userId, n); push(userId, r, n
 export function unnotify(userId, key) { const r = q('DELETE FROM notices WHERE user_id = ? AND key = ?').run(userId, key); if (r.changes) live.send(userId, { type: 'notices' }); }
 
 // ---- reminders
-let timer = null;
 const LATE = 5 * 60 * 1000;
 function fireDue() {
   for (;;) {
@@ -50,18 +49,12 @@ function fireDue() {
     push(r.user_id, n); live.send(r.user_id, { type: 'reminders' });
   }
 }
-/** Wake up exactly when the next one is due, and at least every 20 seconds (the clock can be changed, the machine can sleep). */
-function arm() {
-  clearTimeout(timer);
-  try { fireDue(); } catch (e) { console.error('reminders', e); }
-  const next = q('SELECT MIN(at) at FROM reminders').get().at;
-  timer = setTimeout(arm, next === null ? 20000 : Math.min(20000, Math.max(50, next - now()))); timer.unref();
-}
+const wake = scheduler('reminders', () => q('SELECT MIN(at) at FROM reminders').get().at, fireDue);
 export function remind(userId, key, { at, title, body, app, args }) {
   key = text(key, 200, 'The key', { need: true }); if (typeof at !== 'number' || !Number.isFinite(at) || at < 0 || at > 8.64e15) fail(400, 'invalid', 'The time is not valid.');
   q('INSERT INTO reminders (user_id, key, at, title, body, app, args, created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id, key) DO UPDATE SET at = excluded.at, title = excluded.title, body = excluded.body, app = excluded.app, args = excluded.args')
     .run(userId, key, Math.round(at), text(title, 200, 'The title', { need: true }), text(body, 2000, 'The body'), appId(app), argsJson(args), now());
-  const r = viewReminder(q('SELECT * FROM reminders WHERE user_id = ? AND key = ?').get(userId, key)); setImmediate(arm); return r;
+  const r = viewReminder(q('SELECT * FROM reminders WHERE user_id = ? AND key = ?').get(userId, key)); wake(); return r;
 }
 
 export default function notices(app) {
@@ -81,5 +74,4 @@ export default function notices(app) {
   app.put('/api/reminders/:key', async (ctx) => { const r = remind(me(ctx), ctx.params.key, await ctx.json()); live.send(me(ctx), { type: 'reminders' }, ctx.client); return { reminder: r }; });
   // Cancelling something that already fired is fine: the answer says whether there was one.
   app.del('/api/reminders/:key', (ctx) => { const r = q('DELETE FROM reminders WHERE user_id = ? AND key = ?').run(me(ctx), ctx.params.key); if (r.changes) live.send(me(ctx), { type: 'reminders' }, ctx.client); return { ok: true, removed: r.changes > 0 }; });
-  setTimeout(arm, 300).unref();
 }

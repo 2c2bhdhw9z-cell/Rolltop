@@ -20,7 +20,7 @@ function refIn(userId, r) {
   if (!r || typeof r !== 'object') fail(400, 'invalid', 'Two things are needed for a tie.');
   const type = text(r.type, 40, 'The type', { need: true }); const id = text(typeof r.id === 'number' ? String(r.id) : r.id, 200, 'The id', { need: true });
   if (type === 'file' && !ownFile(userId, id)) notFound('That file');
-  const args = argsJson(r.args); return { type, id, ref: JSON.stringify({ title: text(r.title, 300) || 'Untitled', app: appId(r.app), args: json(args, null) }) };
+  const args = type === 'file' ? null : argsJson(r.args); return { type, id, ref: JSON.stringify({ title: text(r.title, 300) || 'Untitled', app: appId(r.app), args: json(args, null) }) };
 }
 /** What a tied thing looks like now, or null while it is in the Trash or gone. */
 function refOut(userId, type, id, ref, gone) {

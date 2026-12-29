@@ -18,6 +18,7 @@ const flat = (v, d = 0) => (typeof v === 'string' ? (v.startsWith('data:') ? '' 
 const best = (items, limit) => items.sort((a, b) => b.score - a.score || (b.at || 0) - (a.at || 0)).slice(0, limit).map(({ score, ...x }) => x);
 const around = (body, words) => { const line = body.replace(/\s+/g, ' ').trim(); const i = fold(line).indexOf(words[0]); return i > 60 ? `…${line.slice(i - 30, i + 90)}` : line.slice(0, 120); };
 
+const iconOf = (n) => (n.kind === 'folder' ? 'folder' : /\.sheet$|\.csv$/i.test(n.name) ? 'file-sheet' : /\.slides$/i.test(n.name) ? 'file-slides' : /^image\//.test(n.mime) ? 'file-image' : /^audio\//.test(n.mime) ? 'file-audio' : /^video\//.test(n.mime) ? 'file-video' : /pdf$/.test(n.mime) ? 'file-pdf' : /zip$/.test(n.mime) ? 'file-zip' : /^text\/(plain|markdown)/.test(n.mime) ? 'file-text' : 'file');
 function findFiles(userId, words, whole, limit, raw) {
   const hits = new Map();
   const add = (n, score, snippet) => { const old = hits.get(n.id); if (!old || old.score < score) hits.set(n.id, { n, score, snippet: snippet ?? old?.snippet }); };
@@ -25,8 +26,8 @@ function findFiles(userId, words, whole, limit, raw) {
   const rows = q("SELECT n.id, n.modified_at, snippet(files_fts, 3, '', '', '…', 14) AS snip FROM files_fts JOIN nodes n ON n.id = files_fts.node_id WHERE files_fts MATCH ? AND files_fts.user_id = ? AND n.trashed_at IS NULL ORDER BY bm25(files_fts, 0, 0, 8, 1) LIMIT ?").all((raw.match(/[\p{L}\p{N}]+/gu) || []).slice(0, 12).map((w) => `"${w}"*`).join(' '), userId, limit * 3);
   rows.forEach((n, i) => add(n, 30 - i / 1000, n.snip));
   return [...hits.values()].sort((a, b) => b.score - a.score || b.n.modified_at - a.n.modified_at).slice(0, limit).map(({ n, score, snippet }) => {
-    const v = F.view(F.row(userId, n.id)); const folder = v.kind === 'folder';
-    return { type: 'file', id: v.id, title: v.name, detail: score < 40 && snippet ? snippet.replace(/\s+/g, ' ').trim() : v.path.split('/').slice(0, -1).join('/') || '/', icon: folder ? 'folder' : 'file', app: 'files', args: folder ? { folderId: v.id } : { folderId: v.parentId, selectId: v.id, preview: true }, at: v.modifiedAt, node: v };
+    const v = F.view(F.row(userId, n.id));
+    return { type: 'file', id: v.id, title: v.name, detail: score < 40 && snippet ? snippet.replace(/\s+/g, ' ').trim() : v.path.split('/').slice(0, -1).join('/') || '/', icon: iconOf(v), app: 'file', args: { fileId: v.id, node: v }, at: v.modifiedAt }; // the desk knows which app opens it
   });
 }
 function findRecords(userId, src, words, whole, limit) {
