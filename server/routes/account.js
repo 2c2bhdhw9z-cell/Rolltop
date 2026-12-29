@@ -17,7 +17,7 @@ const MAX_ZIP = 3.5e9;
 const KIND = (mime) => { const m = mime || ''; return m.startsWith('image/') ? 'pictures' : m.startsWith('audio/') ? 'sound' : m.startsWith('video/') ? 'video' : /^text\/|json|pdf|document|sheet|presentation|epub|rtf/.test(m) ? 'documents' : 'other'; };
 
 // ---- everything that belongs to one person, whatever app put it there
-const SKIP = new Set(['users', 'sessions', 'nodes', 'versions', 'records', 'settings', 'files_fts', 'desk_state']);
+const SKIP = new Set(['users', 'sessions', 'nodes', 'versions', 'records', 'settings', 'files_fts', 'desk_state', 'chat_members', 'chat_messages', 'chat_reactions', 'letter_boxes']); // conversations and letters add themselves
 /** Tables of all routes that have a column for the person, found when they are needed: a new route is in the export from its first day. */
 function ownTables() {
   const out = [];
@@ -85,7 +85,7 @@ export default function account(app) {
   app.post('/api/account/delete', async (ctx) => {
     const b = await ctx.json(); const u = ctx.user; if (u.username.toLowerCase() === 'demo') fail(403, 'demo', 'The demo desk is shared, so it cannot be deleted. Create an account of your own to try this.');
     await confirmPassword(ctx, b.password);
-    const sessions = q('SELECT id FROM sessions WHERE user_id = ?').all(u.id).map((s) => s.id); const blobs = q('SELECT blob FROM nodes WHERE user_id = ? AND blob IS NOT NULL UNION SELECT v.blob FROM versions v JOIN nodes n ON n.id = v.node_id WHERE n.user_id = ?').all(u.id, u.id).map((r) => r.blob);
+    const sessions = q('SELECT id FROM sessions WHERE user_id = ?').all(u.id).map((s) => s.id); const blobs = q('SELECT blob FROM nodes WHERE user_id = ? AND blob IS NOT NULL UNION SELECT v.blob FROM versions v JOIN nodes n ON n.id = v.node_id WHERE n.user_id = ? UNION SELECT f.blob FROM letter_files f JOIN letter_boxes b ON b.letter_id = f.letter_id WHERE b.user_id = ? UNION SELECT f.blob FROM chat_files f JOIN chat_messages m ON m.id = f.message_id JOIN chat_members c ON c.room_id = m.room_id WHERE c.user_id = ?').all(u.id, u.id, u.id, u.id).map((r) => r.blob);
     for (const id of sessions) live.dropSession(id, 'signed-out');
     tx(() => { q('DELETE FROM files_fts WHERE user_id = ?').run(u.id); q('DELETE FROM users WHERE id = ?').run(u.id); });
     F.dropBlobs(blobs); endCookie(ctx); live.all({ type: 'users' }); return { ok: true };

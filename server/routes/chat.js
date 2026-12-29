@@ -7,6 +7,7 @@ import { userById } from '../auth.js';
 import { sendBlob } from './files.js';
 import { notify, unnotify } from './notices.js';
 import { provide } from './search.js';
+import { addToExport } from './account.js';
 import { take, saveCopy, fileView, guardTable } from '../enclosures.js';
 import { text, idList, int, fold } from '../lib.js';
 
@@ -30,6 +31,10 @@ CREATE TABLE IF NOT EXISTS chat_files (
 CREATE INDEX IF NOT EXISTS chat_files_message ON chat_files(message_id);
 CREATE INDEX IF NOT EXISTS chat_files_blob ON chat_files(blob);
 CREATE VIRTUAL TABLE IF NOT EXISTS chat_fts USING fts5(text, tokenize='unicode61 remove_diacritics 2', prefix='2 3');
+-- These also run when an account is closed: a room without people is gone, a room without an owner gets the longest member.
+CREATE TRIGGER IF NOT EXISTS chat_empty AFTER DELETE ON chat_members WHEN NOT EXISTS (SELECT 1 FROM chat_members WHERE room_id = OLD.room_id) BEGIN DELETE FROM chat_rooms WHERE id = OLD.room_id; END;
+CREATE TRIGGER IF NOT EXISTS chat_heir AFTER DELETE ON chat_members WHEN OLD.owner = 1 AND NOT EXISTS (SELECT 1 FROM chat_members WHERE room_id = OLD.room_id AND owner = 1) BEGIN UPDATE chat_members SET owner = 1 WHERE rowid = (SELECT rowid FROM chat_members WHERE room_id = OLD.room_id ORDER BY joined_at, rowid LIMIT 1); END;
+CREATE TRIGGER IF NOT EXISTS chat_unfind AFTER DELETE ON chat_messages BEGIN DELETE FROM chat_fts WHERE rowid = OLD.seq; END;
 `);
 guardTable('chat_files');
 const MAX_TEXT = 20000;
@@ -89,11 +94,7 @@ function addMembers(room, byId, ids) {
   return fresh;
 }
 function removeMember(room, userId) {
-  tx(() => {
-    const m = q('SELECT * FROM chat_members WHERE room_id = ? AND user_id = ?').get(room.id, userId); q('DELETE FROM chat_members WHERE room_id = ? AND user_id = ?').run(room.id, userId); const rest = membersOf(room.id);
-    if (!rest.length) { q('DELETE FROM chat_fts WHERE rowid IN (SELECT seq FROM chat_messages WHERE room_id = ?)').run(room.id); q('DELETE FROM chat_rooms WHERE id = ?').run(room.id); } // nobody is left who could read it
-    else if (m?.owner && !rest.some((x) => x.owner)) q('UPDATE chat_members SET owner = 1 WHERE room_id = ? AND user_id = ?').run(room.id, rest[0].user_id);
-  });
+  q('DELETE FROM chat_members WHERE room_id = ? AND user_id = ?').run(room.id, userId); // the triggers above look after the rest
   for (const [c, r] of looking) if (c.userId === userId && r === room.id) looking.delete(c);
   unnotify(userId, `chat:${room.id}`); live.send(userId, { type: 'chat', event: 'gone', conversationId: room.id });
 }
@@ -201,5 +202,6 @@ export default function chat(app) {
     const words = (query.normalize('NFC').match(/[\p{L}\p{N}]+/gu) || []).slice(0, 12); if (!words.length) return []; const match = words.map((w) => `"${w}"*`).join(' ');
     return q('SELECT m.* FROM chat_fts JOIN chat_messages m ON m.seq = chat_fts.rowid JOIN chat_members c ON c.room_id = m.room_id AND c.user_id = ? WHERE chat_fts MATCH ? AND (? IS NULL OR m.room_id = ?) ORDER BY m.seq DESC LIMIT ?').all(userId, match, roomId || null, roomId || null, limit);
   }
+  addToExport((userId) => q('SELECT r.* FROM chat_rooms r JOIN chat_members m ON m.room_id = r.id WHERE m.user_id = ? ORDER BY r.created_at').all(userId).flatMap((r) => { const rows = q("SELECT * FROM chat_messages WHERE room_id = ? AND deleted_at IS NULL ORDER BY seq").all(r.id).map(message); if (!rows.length) return []; const name = conversation(r, userId).name.replace(/[/\\\u0000-\u001f]/g, '-') || 'Conversation'; return [{ name: `Conversations/${name}.json`, value: rows.map((m) => ({ at: new Date(m.createdAt).toISOString(), from: m.kind === 'system' ? null : nameOf(m.userId), text: m.text, files: m.files.map((f) => f.name) })) }, ...q('SELECT f.*, m.created_at AS at FROM chat_files f JOIN chat_messages m ON m.id = f.message_id WHERE m.room_id = ? ORDER BY m.seq').all(r.id).map((f) => ({ name: `Conversations/Files/${f.name}`, blob: f.blob, size: f.size, mime: f.mime, at: f.at }))]; }));
   provide({ type: 'message', label: 'Messages', find: (userId, words, limit, whole) => find(userId, whole, limit).map((m) => ({ id: m.id, title: m.text.replace(/\s+/g, ' ').slice(0, 120) || 'A file', detail: `${nameOf(m.user_id)} · ${conversation(q('SELECT * FROM chat_rooms WHERE id = ?').get(m.room_id), userId).name}`, icon: 'chat', app: 'chat', args: { conversationId: m.room_id, messageId: m.id, seq: m.seq }, at: m.created_at })) });
 }

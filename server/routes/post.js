@@ -7,6 +7,7 @@ import { userById } from '../auth.js';
 import { sendBlob } from './files.js';
 import { notify, unnotify } from './notices.js';
 import { provide } from './search.js';
+import { addToExport } from './account.js';
 import { take, check, saveCopy, fileView, guardTable } from '../enclosures.js';
 import { text, idList, int, fold, setting, scheduler } from '../lib.js';
 
@@ -26,6 +27,9 @@ CREATE TABLE IF NOT EXISTS letter_files (
 CREATE INDEX IF NOT EXISTS letter_files_letter ON letter_files(letter_id);
 CREATE INDEX IF NOT EXISTS letter_files_blob ON letter_files(blob);
 CREATE VIRTUAL TABLE IF NOT EXISTS letters_fts USING fts5(subject, body, files, tokenize='unicode61 remove_diacritics 2', prefix='2 3');
+-- When nobody has a copy any more (deleted for good, or the account was closed) the letter is really gone, also from the index.
+CREATE TRIGGER IF NOT EXISTS letter_unread AFTER DELETE ON letter_boxes WHEN NOT EXISTS (SELECT 1 FROM letter_boxes WHERE letter_id = OLD.letter_id) BEGIN DELETE FROM letters WHERE id = OLD.letter_id; END;
+CREATE TRIGGER IF NOT EXISTS letter_unfind AFTER DELETE ON letters BEGIN DELETE FROM letters_fts WHERE rowid = OLD.n; END;
 `);
 guardTable('letter_files');
 const HOLD = Number(process.env.ROLLTOP_HOLD_MS) || 10000; // shorter in the tests
@@ -49,11 +53,7 @@ const boxOf = (userId, id) => q(`${JOIN} WHERE b.id = ? AND b.user_id = ?`).get(
 const again = (r) => q(`${JOIN} WHERE b.id = ?`).get(r.box);
 const tell = (userId, event, ids, from) => live.send(userId, { type: 'post', event, ...(ids ? { ids } : {}) }, from);
 const index = (letterId) => { const l = q('SELECT * FROM letters WHERE id = ?').get(letterId); q('DELETE FROM letters_fts WHERE rowid = ?').run(l.n); q('INSERT INTO letters_fts (rowid, subject, body, files) VALUES (?,?,?,?)').run(l.n, l.subject, l.body, filesOf(letterId).map((f) => f.name).join(' ')); };
-/** One copy less. When nobody has the letter any more it is really gone. */
-function burn(r) {
-  q('DELETE FROM letter_boxes WHERE id = ?').run(r.box); if (q('SELECT 1 FROM letter_boxes WHERE letter_id = ? LIMIT 1').get(r.id)) return;
-  q('DELETE FROM letters_fts WHERE rowid = ?').run(r.n); q('DELETE FROM letters WHERE id = ?').run(r.id);
-}
+const burn = (r) => q('DELETE FROM letter_boxes WHERE id = ?').run(r.box); // one copy less
 
 // ---- writing
 const recipients = (v, name) => { if (v === undefined) return undefined; const ids = idList(v, 200); for (const id of ids) if (!userById(id)) fail(400, 'unknown_person', `One of the people in “${name}” has no account on this desk.`); return ids; };
@@ -87,10 +87,10 @@ function applyRules(userId, l) {
 function deliverDue() {
   for (;;) {
     const l = q("SELECT * FROM letters WHERE state = 'held' AND send_at <= ? ORDER BY send_at LIMIT 1").get(now()); if (!l) return; const got = [];
-    tx(() => {
+    try { tx(() => {
       const t = now(); q("UPDATE letters SET state = 'sent', sent_at = ? WHERE id = ?").run(t, l.id); q("UPDATE letter_boxes SET folder = CASE WHEN folder = 'outbox' THEN 'sent' ELSE folder END, at = ? WHERE letter_id = ? AND side = 'out'").run(t, l.id);
       for (const id of new Set([...list(l.to_ids), ...list(l.cc_ids), ...list(l.bcc_ids)])) { if (!userById(id)) continue; const r = applyRules(id, l); const box = uid(); q("INSERT INTO letter_boxes (id, letter_id, user_id, side, folder, read, starred, labels, at) VALUES (?,?,?,'in',?,?,?,?,?)").run(box, l.id, id, r.folder, r.read, r.starred, JSON.stringify(r.labels), t); got.push({ id, box, ...r }); }
-    });
+    }); } catch (e) { console.error('letter', e); q('UPDATE letters SET send_at = ? WHERE id = ?').run(now() + 60000, l.id); continue; } // the others must not wait for it
     if (l.from_id) tell(l.from_id, 'sent', q("SELECT id FROM letter_boxes WHERE letter_id = ? AND side = 'out'").all(l.id).map((x) => x.id));
     for (const g of got) { tell(g.id, 'arrived', [g.box]); if (!g.read && g.folder === 'inbox') notify(g.id, { title: `Letter from ${person(l.from_id).displayName}`, body: l.subject || plain(l.body.slice(0, 500)).slice(0, 120) || 'Without a subject', app: 'post', args: { letterId: g.box }, key: `post:${g.box}` }); }
   }
@@ -170,5 +170,6 @@ export default function post(app) {
   app.get('/api/post/files/:id', (ctx) => { const f = fileFor(me(ctx), ctx.params.id); sendBlob(ctx, { hash: f.blob, mime: f.mime, name: f.name, download: ctx.query.has('download') }); });
   app.post('/api/post/files/:id/save', async (ctx) => { const b = await ctx.json(); return { node: saveCopy(me(ctx), fileFor(me(ctx), ctx.params.id), b.folder, ctx.client) }; });
 
+  addToExport((userId) => { const rows = q(`${JOIN} WHERE b.user_id = ? ORDER BY b.at`).all(userId); const names = (l) => l.map((p) => p.displayName); return rows.length ? [{ name: 'Letters/letters.json', value: rows.map((r) => { const v = view(r, true); return { folder: v.folder, from: v.from.displayName, to: names(v.to), copy: names(v.cc), ...(v.bcc ? { blindCopy: names(v.bcc) } : {}), subject: v.subject, body: v.body, sentAt: v.sentAt && new Date(v.sentAt).toISOString(), labels: v.labels, starred: v.starred, files: v.files.map((f) => f.name) }; }) }, ...rows.flatMap((r) => filesOf(r.id).map((f) => ({ name: `Letters/Files/${f.name}`, blob: f.blob, size: f.size, mime: f.mime, at: r.at })))] : []; });
   provide({ type: 'letter', label: 'Letters', find: (userId, words, limit, whole) => { const fits = matching(userId, whole); const out = []; for (const r of q(`${JOIN} WHERE b.user_id = ? AND b.folder <> 'trash' ORDER BY b.at DESC`).iterate(userId)) { if (!fits(r)) continue; out.push({ id: r.box, title: r.subject || 'Without a subject', detail: `${r.side === 'in' ? `From ${person(r.from_id).displayName}` : `To ${list(r.to_ids).map((x) => person(x).displayName).join(', ') || 'nobody yet'}`} · ${plain(r.body.slice(0, 300)).slice(0, 80)}`, icon: 'mail', app: 'post', args: { letterId: r.box }, at: r.at }); if (out.length >= limit) break; } return out; } });
 }
