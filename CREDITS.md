@@ -8,6 +8,7 @@ Everything not named here was written for Rolltop by its team of agents.
 | [esbuild](https://esbuild.github.io) | bundling at start | MIT |
 | [ws](https://github.com/websockets/ws) | live updates on the server | MIT |
 | [TypeScript](https://www.typescriptlang.org), @types/react, @types/react-dom | checking the code while building it | Apache-2.0, MIT |
+| [CodeMirror 6](https://codemirror.net) (@codemirror/*, @lezer/*) with its language packs for Markdown, JavaScript, HTML, CSS, JSON, Python and SQL | the text editor in Notes and other apps | MIT |
 | [Zilla Slab](https://github.com/mozilla/zilla-slab) through Fontsource | headings | OFL-1.1 |
 | [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/) through Fontsource | text and code | OFL-1.1 |
 | [pdf.js](https://mozilla.github.io/pdf.js/) (pdfjs-dist) | showing PDF files in Reader | Apache-2.0 |
