@@ -33,7 +33,7 @@ const isAction = (i: MenuItem): i is MenuAction => !!i && i !== '-' && 'label' i
 
 /** Drops empty entries and dividers with nothing before or after them. */
 function tidy(items: MenuItems): Exclude<MenuItem, false | null | undefined | ''>[] {
-  const out: Exclude<MenuItem, false | null | undefined>[] = [];
+  const out: Exclude<MenuItem, false | null | undefined | ''>[] = [];
   for (const it of items) {
     if (!it) continue;
     if (it === '-' && (!out.length || out[out.length - 1] === '-')) continue;
