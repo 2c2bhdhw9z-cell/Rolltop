@@ -1,0 +1,226 @@
+/* Tasks: a ruled pad with a margin line. The ticks stand in the margin. */
+.app-tasks { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--paper); --rule: color-mix(in srgb, var(--tone-rust) 42%, transparent); }
+.app-tasks .tasks-stage { position: relative; display: flex; flex: 1 1 0; min-height: 0; min-width: 0; }
+.app-tasks .tasks-main { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
+.app-tasks .tasks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app-tasks .tasks-dot, .app-tasks-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
+
+.app-tasks .tasks-head { display: flex; align-items: center; gap: 6px; flex: none; min-height: 60px; padding: 10px 14px 6px 20px; --ctl: var(--ctl-s); }
+.app-tasks .tasks-heading { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; min-width: 0; }
+.app-tasks .tasks-heading h1 { display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 100%; font-size: var(--t-26); }
+.app-tasks .tasks-heading h1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-heading p { color: var(--ink-2); white-space: nowrap; }
+.app-tasks .tasks-search { width: 170px; flex: 0 1 170px; min-width: 110px; }
+.app-tasks .tasks-weeknav { display: inline-flex; align-items: center; gap: 2px; }
+.app-tasks.is-narrow .tasks-head { padding: 8px 8px 4px; min-height: 48px; }
+.app-tasks.is-narrow .tasks-heading h1 { font-size: var(--t-20); }
+.app-tasks.is-narrow .tasks-search { width: auto; flex: none; padding: 0 12px 8px; }
+.app-tasks.is-tiny .tasks-heading p { font-size: var(--t-13); }
+
+/* the line where everything starts */
+.app-tasks .tasks-top { flex: none; padding: 0 20px 8px; }
+.app-tasks.is-narrow .tasks-top { padding: 0 10px 6px; }
+.app-tasks .tasks-quick-line { display: flex; align-items: center; min-height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-ctl); background: var(--field); }
+.app-tasks .tasks-quick-line > .rk-icon { flex: none; width: 43px; color: var(--tone-rust); }
+.app-tasks .tasks-quick.is-focus .tasks-quick-line { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--brass) 80%, transparent); outline-offset: 1px; }
+.app-tasks .tasks-quick-type { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; align-items: center; font-size: var(--t-16); line-height: 24px; }
+.app-tasks .tasks-quick-type input { position: relative; width: 100%; height: 42px; padding: 0 8px 0 0; border: 0; background: none; outline: none; line-height: 24px; }
+.app-tasks .tasks-quick-mirror { position: absolute; inset: 0 8px 0 0; display: block; overflow: hidden; white-space: pre; line-height: 42px; color: transparent; pointer-events: none; }
+.app-tasks .tasks-quick-mirror mark { color: transparent; padding: 3px 0; border-radius: 3px; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent); }
+.app-tasks .tasks-quick-mirror mark:is([data-kind='priority']) { background: color-mix(in srgb, var(--tone-rust) 22%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone-rust) 22%, transparent); }
+.app-tasks .tasks-quick-mirror mark:is([data-kind='tag'], [data-kind='project']) { background: color-mix(in srgb, var(--tone-teal) 20%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone-teal) 20%, transparent); }
+.app-tasks .tasks-quick-add { flex: none; align-self: stretch; padding: 0 14px; margin: 4px; border-radius: 3px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.app-tasks .tasks-quick-hint { padding: 6px 2px 0; font-size: var(--t-13); color: var(--ink-2); }
+.app-tasks .tasks-quick-hint b { font-weight: 550; color: var(--ink); }
+.app-tasks .tasks-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 0 0; }
+.app-tasks .tasks-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding-left: 8px; font-size: var(--t-13); background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; }
+.app-tasks .tasks-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-chip > .rk-icon { color: var(--ink-2); }
+.app-tasks .tasks-chip .rk-iconbutton { min-width: 26px; min-height: 26px; color: var(--ink-2); }
+.app-tasks .tasks-offers { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; min-width: 190px; padding: 4px; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-ctl); box-shadow: var(--shadow-3); font-size: var(--t-14); }
+.app-tasks .tasks-offers li { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 3px; }
+.app-tasks .tasks-offers li:is(.is-at, :hover) { background: var(--accent-soft); }
+.app-tasks .tasks-quick.is-small .tasks-quick-line { min-height: 36px; }
+.app-tasks .tasks-quick.is-small .tasks-quick-line > .rk-icon { width: 28px; }
+.app-tasks .tasks-quick.is-small .tasks-quick-type { font-size: var(--t-14); }
+.app-tasks .tasks-quick.is-small .tasks-quick-type input { height: 34px; }
+.app-tasks .tasks-quick.is-small .tasks-quick-mirror { line-height: 34px; }
+.app-tasks .tasks-quick.is-small .tasks-quick-add { padding: 0 9px; margin: 3px; }
+
+/* the pad */
+.app-tasks .tasks-list { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 20px 24px; }
+.app-tasks.is-narrow .tasks-list { padding: 0 10px 20px; }
+.app-tasks .tasks-pad { position: relative; min-height: 100%; max-width: 980px; }
+.app-tasks .tasks-rows { position: relative; border-top: 1px solid var(--line); min-height: 8px; }
+.app-tasks .tasks-rows::before { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; left: 43px; width: 3px; border: solid var(--rule); border-width: 0 1px; pointer-events: none; }
+.app-tasks .tasks-rows:empty { border-top-color: transparent; }
+.app-tasks .tasks-rows:empty::before { display: none; }
+.app-tasks .tasks-group > header { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-top: 10px; }
+.app-tasks .tasks-group > header h2 { min-width: 0; font-size: var(--t-16); }
+.app-tasks .tasks-group > header h2 button { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 6px 4px 0; border-radius: 3px; font-family: var(--font-slab); font-weight: 600; }
+.app-tasks .tasks-group > header h2 .rk-icon { color: var(--ink-2); }
+.app-tasks .tasks-group > header h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-group.is-late > header h2 { color: var(--bad); }
+.app-tasks :is(.tasks-count, .tasks-sub-title) { color: var(--ink-2); font-size: var(--t-13); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-tasks .tasks-row { position: relative; display: flex; align-items: flex-start; min-height: 42px; border-bottom: 1px solid var(--line); outline-offset: -2px; user-select: none; -webkit-user-select: none; }
+.app-tasks .tasks-row:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+.app-tasks .tasks-row.is-chosen { background: var(--accent-soft); }
+.app-tasks :is(.tasks-row, .tasks-card).is-fresh { animation: tasks-fresh 1.5s var(--ease); }
+@keyframes tasks-fresh { 0%, 40% { background: var(--brass-soft); } }
+.app-tasks .is-moving { opacity: .35; }
+.app-tasks.is-dragging, .app-tasks.is-dragging * { cursor: grabbing !important; }
+.app-tasks .tasks-tick { flex: none; display: grid; place-items: center; width: 44px; height: 41px; }
+.app-tasks .tasks-tick > span { display: grid; place-items: center; border: 1.6px solid var(--line-2); border-radius: 4px; background: var(--field); color: transparent; transition: background-color var(--fast), border-color var(--fast); }
+.app-tasks .tasks-tick .rk-icon { stroke-width: 2.6; }
+.app-tasks .tasks-tick:is(.is-p3, .is-p2):not(.is-done) > span { border-color: var(--tone-rust); }
+.app-tasks .tasks-tick.is-p3:not(.is-done) > span { border-width: 2.4px; }
+.app-tasks .tasks-tick:hover > span { border-color: var(--good); color: var(--good); }
+.app-tasks .tasks-tick.is-done > span { background: var(--good); border-color: var(--good); color: var(--paper); }
+.app-tasks .tasks-tick:focus-visible { outline: none; }
+.app-tasks .tasks-tick:focus-visible > span { outline: 2px solid var(--brass); outline-offset: 2px; }
+.app-tasks .tasks-body { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; padding: 10px 4px 9px 12px; }
+.app-tasks .tasks-line { flex: 1 1 200px; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+.app-tasks .tasks-title { min-width: 0; overflow-wrap: anywhere; }
+.app-tasks .is-done > .tasks-body .tasks-title { color: var(--ink-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+.app-tasks .tasks-title-edit { flex: 1 1 auto; min-width: 0; margin: -4px 0; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 3px; background: var(--field); outline: 2px solid color-mix(in srgb, var(--brass) 80%, transparent); user-select: text; -webkit-user-select: text; }
+.app-tasks .tasks-prio { flex: none; font-weight: 750; letter-spacing: .5px; color: var(--tone-rust); }
+.app-tasks .tasks-prio.is-p1 { color: var(--ink-2); }
+.app-tasks .tasks-steps { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 3px; font-size: var(--t-13); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.app-tasks button.tasks-steps:hover { background: var(--paper-3); color: var(--ink); }
+.app-tasks .tasks-under { flex: 1 1 100%; order: 3; font-size: var(--t-12); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 10px; max-width: 100%; font-size: var(--t-13); color: var(--ink-2); }
+.app-tasks .tasks-meta:empty { display: none; }
+.app-tasks .tasks-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-tasks .tasks-when.is-late { color: var(--bad); font-weight: 600; }
+.app-tasks .tasks-tag { color: var(--tone-teal); overflow: hidden; text-overflow: ellipsis; max-width: 160px; white-space: nowrap; }
+.app-tasks .tasks-proj { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-proj i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.app-tasks .tasks-more { flex: none; margin: 4px 2px 0 0; opacity: 0; }
+.app-tasks :is(.tasks-row:hover, .tasks-row:focus-within, .tasks-row.is-chosen) .tasks-more { opacity: 1; }
+@media (hover: none) { .app-tasks .tasks-more { opacity: 1; } }
+.app-tasks .tasks-addhere { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 14px; border-radius: 3px; color: var(--ink-2); font-size: var(--t-13); }
+.app-tasks .tasks-addhere:hover { color: var(--ink); background: var(--paper-2); }
+.app-tasks .tasks-group > .tasks-quick { padding: 6px 0; }
+.app-tasks .tasks-addhere.is-section { margin-top: 14px; }
+.app-tasks .tasks-allclear { padding: 22px 0 6px 58px; color: var(--ink-2); }
+.app-tasks .tasks-group.is-late + .tasks-group .tasks-rows:empty::after { content: 'Nothing else is due today.'; display: block; padding: 8px 0 8px 58px; color: var(--ink-2); }
+.app-tasks .tasks-events { display: flex; flex-direction: column; gap: 1px; padding: 0 0 8px; max-width: 980px; }
+.app-tasks .tasks-events button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 8px; border-radius: 3px; font-size: var(--t-13); color: var(--tone-sky); background: color-mix(in srgb, var(--tone-sky) 9%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-events b:empty { display: none; }
+
+/* several at once */
+.app-tasks .tasks-bulk { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px 8px 20px; background: var(--paper-2); border-top: 1px solid var(--line-2); --ctl: var(--ctl-s); }
+.app-tasks .tasks-bulk b { margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+/* board and week */
+.app-tasks .tasks-board { flex: 1 1 0; min-height: 0; display: flex; align-items: stretch; gap: 12px; padding: 4px 20px 16px; overflow: auto hidden; }
+.app-tasks .tasks-column { flex: 0 0 262px; max-width: calc(100% - 24px); display: flex; flex-direction: column; min-height: 0; padding: 4px 8px 6px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-paper); }
+.app-tasks :is(.tasks-column, .tasks-day, .tasks-tray).is-drop { border-color: var(--accent); background: var(--accent-soft); }
+.app-tasks .tasks-column > header { display: flex; align-items: center; gap: 8px; min-height: 38px; padding-left: 4px; }
+.app-tasks .tasks-column h2 { font-size: var(--t-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-cards { flex: 0 1 auto; min-height: 24px; overflow: hidden auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+.app-tasks .tasks-newcolumn { flex: 0 0 auto; align-self: flex-start; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px dashed var(--line-2); border-radius: var(--r-paper); color: var(--ink-2); white-space: nowrap; }
+.app-tasks .tasks-newcolumn:hover { color: var(--ink); background: var(--paper-2); }
+.app-tasks .tasks-card { flex: none; display: flex; align-items: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-paper); box-shadow: var(--shadow-1); user-select: none; -webkit-user-select: none; }
+.app-tasks .tasks-card.is-chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.app-tasks .tasks-card .tasks-tick { width: 32px; height: 34px; }
+.app-tasks .tasks-card .tasks-body { display: block; padding: 7px 8px 7px 0; line-height: 1.35; }
+.app-tasks .tasks-card .tasks-line { flex-wrap: wrap; gap: 0 5px; }
+.app-tasks .tasks-card .tasks-meta { justify-content: flex-start; gap: 2px 8px; margin-top: 2px; font-size: var(--t-12); }
+.app-tasks .tasks-week { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 20px 14px; overflow: hidden; }
+.app-tasks .tasks-days { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-paper); overflow: hidden; }
+.app-tasks .tasks-day { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 5px 4px; border-right: 1px solid var(--line); }
+.app-tasks .tasks-day:last-child { border-right: 0; }
+.app-tasks .tasks-day.is-past { background: var(--paper-2); }
+.app-tasks .tasks-day > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; min-height: 38px; padding: 8px 4px 4px; }
+.app-tasks .tasks-day h2 { font-size: var(--t-14); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.app-tasks .tasks-day h2 b { font-size: var(--t-20); color: var(--ink); font-weight: 600; }
+.app-tasks .tasks-day.is-today { box-shadow: inset 0 3px 0 var(--brass); }
+.app-tasks .tasks-now { font-size: var(--t-12); font-weight: 600; }
+.app-tasks .tasks-day .tasks-cards { flex: 1 1 auto; }
+.app-tasks .tasks-day .tasks-card .tasks-tick { width: 27px; height: 32px; }
+.app-tasks .tasks-day .tasks-card .tasks-body { padding-right: 5px; font-size: var(--t-13); }
+.app-tasks .tasks-day .tasks-addhere { padding: 0 6px; gap: 4px; }
+.app-tasks .tasks-day .tasks-events { padding: 0 2px 5px; }
+.app-tasks .tasks-day .tasks-events button { padding: 3px 5px; gap: 4px; font-size: var(--t-12); }
+.app-tasks .tasks-day .tasks-events .rk-icon { display: none; }
+.app-tasks .tasks-day .tasks-quick .rk-icon:first-child { width: 20px; }
+.app-tasks .tasks-day .tasks-quick-add { display: none; }
+.app-tasks .tasks-tray { flex: 0 1 auto; max-height: 34%; display: flex; flex-direction: column; padding: 2px 8px 8px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-paper); }
+.app-tasks .tasks-tray > header { display: flex; align-items: baseline; gap: 10px; padding: 6px 4px; color: var(--ink-2); font-size: var(--t-13); }
+.app-tasks .tasks-tray h2 { font-size: var(--t-16); color: var(--ink); }
+.app-tasks .tasks-tray .tasks-cards { flex-flow: row wrap; }
+.app-tasks .tasks-tray .tasks-card { max-width: 260px; }
+.app-tasks .tasks-week.is-stacked { overflow: auto; padding: 0 10px 14px; }
+.app-tasks .tasks-week.is-stacked .tasks-days { flex: none; grid-template-columns: 1fr; overflow: visible; }
+.app-tasks .tasks-week.is-stacked .tasks-day { border-right: 0; border-bottom: 1px solid var(--line); }
+.app-tasks .tasks-week.is-stacked .tasks-tray { flex: none; max-height: none; }
+
+/* details */
+.app-tasks .tasks-detail { flex: 0 0 332px; display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--paper); border-left: 1px solid var(--line-2); }
+.app-tasks .tasks-detail.is-over { position: absolute; z-index: 15; inset: 0; border-left: 0; }
+.app-tasks .tasks-detail-head { display: flex; align-items: center; gap: 4px; flex: none; min-height: 44px; padding: 4px 8px 4px 16px; }
+.app-tasks .tasks-detail.is-over .tasks-detail-head { padding-left: 8px; }
+.app-tasks .tasks-detail-made { font-size: var(--t-13); color: var(--ink-2); }
+.app-tasks .tasks-detail-body { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 18px; padding: 2px 16px 16px; }
+.app-tasks .tasks-detail.is-over .tasks-detail-body > * { width: 100%; max-width: 560px; align-self: center; }
+.app-tasks .tasks-parent { display: flex; align-items: center; gap: 6px; margin-bottom: -12px; font-size: var(--t-13); color: var(--accent); }
+.app-tasks .tasks-detail-title { display: flex; align-items: flex-start; }
+.app-tasks .tasks-detail-title .tasks-tick { width: 34px; height: 36px; margin-left: -6px; }
+.app-tasks .tasks-detail-title textarea { flex: 1 1 0; min-width: 0; padding: 4px 6px; font: 600 var(--t-20)/1.3 var(--font-slab); border: 1px solid transparent; border-radius: 3px; background: none; resize: none; field-sizing: content; }
+.app-tasks .tasks-detail-title textarea:hover { border-color: var(--line); }
+.app-tasks .tasks-detail-title textarea:focus { border-color: var(--accent); background: var(--field); outline: 2px solid color-mix(in srgb, var(--brass) 80%, transparent); outline-offset: 1px; }
+.app-tasks .tasks-detail-title textarea.is-done { color: var(--ink-2); text-decoration: line-through; }
+.app-tasks .tasks-fields { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px 10px; align-items: start; --ctl: var(--ctl-s); }
+.app-tasks .tasks-fields dt { padding-top: 6px; font-size: var(--t-13); color: var(--ink-2); }
+.app-tasks .tasks-fields dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; min-width: 0; }
+.app-tasks .tasks-fields dd > .rk-field { min-width: 0; max-width: 100%; }
+.app-tasks .tasks-fields .rk-segment { padding: 0 7px; font-size: var(--t-13); }
+.app-tasks .tasks-fields .rk-hint { flex: 1 1 100%; padding-top: 6px; }
+.app-tasks .tasks-wide { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 40px); }
+.app-tasks .tasks-fast { display: inline-flex; gap: 6px; }
+.app-tasks .tasks-sub { display: flex; flex-direction: column; }
+.app-tasks .tasks-sub h3 { padding-bottom: 4px; }
+.app-tasks .tasks-step { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.app-tasks .tasks-step .tasks-tick { width: 28px; height: 34px; margin-left: -4px; }
+.app-tasks .tasks-step > button:last-child { flex: 1; min-width: 0; padding: 6px 4px; overflow-wrap: anywhere; }
+.app-tasks .tasks-step small { margin-left: 8px; color: var(--ink-2); font-size: var(--t-12); }
+.app-tasks .tasks-step.is-done > button:last-child { color: var(--ink-2); text-decoration: line-through; }
+.app-tasks .tasks-sub > .tasks-quick { padding-top: 8px; }
+.app-tasks .tasks-detail-foot { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; }
+.app-tasks-repeat { display: flex; flex-direction: column; gap: 12px; }
+.app-tasks-repeat-row { display: grid; grid-template-columns: auto 104px 1fr; align-items: center; gap: 8px; }
+.app-tasks-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.app-tasks-weekdays button { min-height: 32px; border: 1px solid var(--line-2); border-radius: 4px; text-align: center; font-size: var(--t-13); }
+.app-tasks-weekdays button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* looking back */
+.app-tasks .tasks-stats { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 26px; padding: 6px 20px 28px; }
+.app-tasks .tasks-stats > * { width: 100%; max-width: 760px; }
+.app-tasks .tasks-figures { display: flex; flex-wrap: wrap; gap: 6px 34px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.app-tasks .tasks-figures > * { display: flex; flex-direction: column; color: var(--ink-2); }
+.app-tasks .tasks-figures b { font: 600 var(--t-34)/1.1 var(--font-slab); color: var(--ink); }
+.app-tasks .tasks-figures b.is-late { color: var(--bad); }
+.app-tasks .tasks-stats section > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.app-tasks .tasks-stats h2 { font-size: var(--t-16); padding-bottom: 6px; }
+.app-tasks .tasks-readout { color: var(--ink-2); padding-bottom: 8px; }
+.app-tasks .tasks-readout b, .app-tasks .tasks-facts b { color: var(--ink); }
+.app-tasks .tasks-bars { position: relative; display: grid; height: 120px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-2); }
+.app-tasks .tasks-bars-top { position: absolute; top: 2px; left: 0; font-size: var(--t-12); color: var(--ink-2); pointer-events: none; }
+.app-tasks .tasks-bars i { display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; }
+.app-tasks .tasks-bars u { display: block; width: 100%; max-width: 18px; border-radius: 4px 4px 0 0; background: var(--tone-rust); }
+.app-tasks .tasks-bars i.is-at { background: var(--paper-3); }
+.app-tasks .tasks-axis { display: flex; justify-content: space-between; padding-top: 4px; font-size: var(--t-12); color: var(--ink-2); }
+.app-tasks .tasks-facts ul { display: flex; flex-direction: column; gap: 5px; padding-left: 18px; color: var(--ink-2); }
+.app-tasks .tasks-hbars > div { display: grid; grid-template-columns: 44px 1fr 70px; align-items: center; gap: 10px; min-height: 26px; }
+.app-tasks .tasks-hbars.is-projects > div { grid-template-columns: minmax(80px, 180px) 1fr 70px; }
+.app-tasks .tasks-hbars button { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tasks .tasks-hbars div > i:not(.tasks-dot) { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--paper-2); }
+.app-tasks .tasks-hbars u { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--tone-rust); }
+.app-tasks .tasks-hbars b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.app-tasks .tasks-stats table { width: 100%; max-width: 380px; } .app-tasks .tasks-stats :is(td, th) { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+.app-tasks .tasks-keys { display: grid; gap: 7px; } .app-tasks .tasks-keys > div { display: grid; grid-template-columns: 130px 1fr; } .app-tasks .tasks-keys dd { margin: 0; }
+
+.app-tasks .rk-sidebar [data-side].is-drop { border-radius: var(--r-ctl); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.app-tasks-ghost { position: fixed; z-index: var(--z-menu); left: 0; top: 0; max-width: 260px; padding: 7px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--paper); color: var(--ink); border: 1px solid var(--accent); border-radius: var(--r-paper); box-shadow: var(--shadow-3); pointer-events: none; }
+.app-tasks-line { position: fixed; z-index: var(--z-menu); height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }

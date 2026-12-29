@@ -27,6 +27,8 @@ export interface Store<T> {
   patch(id: string, data: { [K in keyof T]?: T[K] | null } & Record<string, any>): Promise<Rec<T>>; remove(id: string | string[]): Promise<void>;
   all(): Promise<Rec<T>[]>; get(id: string): Rec<T> | undefined;
 }
+/** Small changes still arrive when the page is closed or reloaded right after them. */
+const small = (d: any) => ({ keepalive: JSON.stringify(d).length < 8000 });
 /** A per-user collection on the server. Changes show at once and roll back if the server refuses. */
 export function store<T = Record<string, any>>(name: string): Store<T> {
   const c = col(name);
@@ -34,7 +36,7 @@ export function store<T = Record<string, any>>(name: string): Store<T> {
     const t = Date.now(); const before = new Map(c.items.map((i) => [i.id, i]));
     const recs = list.map((d) => ({ createdAt: before.get(d.id)?.createdAt ?? t, ...d, id: d.id || newId(), updatedAt: t }));
     c.merge(recs, []);
-    try { const r = await c.track(api.post(`records/${name}`, { items: recs })); return r.items; }
+    try { const r = await c.track(api.post(`records/${name}`, { items: recs }, small(recs))); return r.items; }
     catch (e) { c.merge(recs.map((r) => before.get(r.id)).filter(Boolean) as any, recs.filter((r) => !before.has(r.id)).map((r) => r.id)); throw e; }
   };
   return {
@@ -42,7 +44,7 @@ export function store<T = Record<string, any>>(name: string): Store<T> {
     async patch(id, d) {
       const old = c.items.find((i) => i.id === id);
       if (old) { const next: any = { ...old, ...d, updatedAt: Date.now() }; for (const k of Object.keys(next)) if (next[k] === null) delete next[k]; c.merge([next], []); }
-      try { return (await c.track(api.patch(`records/${name}/${encodeURIComponent(id)}`, d))).item; } catch (e) { if (old) c.merge([old], []); throw e; }
+      try { return (await c.track(api.patch(`records/${name}/${encodeURIComponent(id)}`, d, small(d)))).item; } catch (e) { if (old) c.merge([old], []); throw e; }
     },
     async remove(ids) {
       const list = Array.isArray(ids) ? ids : [ids]; const old = c.items.filter((i) => list.includes(i.id)); c.merge([], list);

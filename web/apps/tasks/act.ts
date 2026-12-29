@@ -1,6 +1,6 @@
 // Everything that changes tasks goes through here, so that undo and reminders never miss a change.
 import { useSyncExternalStore } from 'react';
-import { store, os, newId, type Rec, type RepeatRule } from '@rt/sdk';
+import { store, os, newId, type Quick, type Rec, type RepeatRule } from '@rt/sdk';
 import { apply, complete, keyOf, move, remindAt, reopen, type Book, type Drop, type P, type Patch, type Project, type T, type Task } from './logic';
 
 type Col = 'items' | 'projects';
@@ -58,7 +58,7 @@ export function finish(book: Book, ids: string[], dayName: (k: string) => string
 export function unfinish(book: Book, ids: string[]) { const r = reopen(book, ids); change('Opened again', r); }
 export const toggle = (book: Book, t: T, dayName: (k: string) => string) => (t.done ? unfinish(book, [t.id]) : finish(book, [t.id], dayName));
 export function edit(book: Book, ids: string[], p: Patch | ((t: T) => Patch), label: string, o: { merge?: string; quiet?: boolean; deep?: boolean } = {}) {
-  const puts = new Map<string, T>(); for (const id of ids) { const t = book.byId.get(id); if (!t) continue; const q = typeof p === 'function' ? p(t) : p; puts.set(id, apply(t, q)); if (o.deep) for (const k of book.below(id)) if (!puts.has(k.id)) puts.set(k.id, apply(k, q)); }
+  const puts = new Map<string, T>(); for (const id of ids) { const t = (cols.items.get(id) as T | undefined) ?? book.byId.get(id); if (!t) continue; const q = typeof p === 'function' ? p(t) : p; puts.set(id, apply(t, q)); if (o.deep) for (const k of book.below(id)) if (!puts.has(k.id)) puts.set(k.id, apply(k, q)); }
   return change(label, { puts: [...puts.values()], merge: o.merge });
 }
 export function removeTasks(book: Book, ids: string[]) { const all = [...new Set(ids.flatMap((i) => [i, ...book.below(i).map((k) => k.id)]))]; const t = book.byId.get(ids[0]); change(`Deleted ${named(ids.length, t?.title)}`, { removes: all }); const extra = all.length - ids.length; say(`Deleted ${named(ids.length, t?.title)}${extra > 0 ? ` and ${extra} under it` : ''}`); }
@@ -67,4 +67,16 @@ export function skip(book: Book, t: T, to: string, dayName: (k: string) => strin
 
 export const TONES = ['rust', 'sky', 'moss', 'plum', 'brass', 'teal', 'rose', 'ink'];
 export const newProject = (book: Book, name: string, tone?: string): P => ({ id: newId(), name: name.trim().slice(0, 80), tone: tone ?? TONES.find((t) => !book.plist.some((p) => p.tone === t && !p.archived)) ?? TONES[book.plist.length % 8], order: Date.now(), createdAt: Date.now(), updatedAt: Date.now() });
-export type { RepeatRule };
+
+export interface Fresh { title: string; note?: string; due?: string; time?: string; priority?: number; tags?: string[]; repeat?: RepeatRule; project?: string; section?: string; parent?: string; order?: number }
+/** Makes a task from the understood line and from where it was typed. A project that does not exist yet is made with it. */
+export function fromQuick(book: Book, text: string, q: Quick, where: Patch, today: string): { task: T; project?: P } {
+  const at = Date.now(); const raw = !q.title; const task: any = { id: newId(), createdAt: at, updatedAt: at, order: at, title: (raw ? text : q.title).trim().slice(0, 500) }; let project: P | undefined;
+  for (const [k, v] of Object.entries(where)) if (v !== null && v !== undefined) task[k] = v;
+  if (raw) return { task: apply(task, {}) };
+  const day = q.spans.some((s) => s.kind === 'date' || s.kind === 'repeat'); if (q.due && (day || !where.due || (where.due === today && q.due > today))) task.due = q.due; if (q.time) { task.time = q.time; task.remind = 0; }
+  if (q.repeat) task.repeat = q.repeat; if (q.priority) task.priority = q.priority; if (q.tags.length) task.tags = [...new Set([...(task.tags ?? []), ...q.tags])];
+  if (q.project) { const old = book.plist.find((p) => p.name.toLowerCase() === q.project!.toLowerCase()); if (!old) project = newProject(book, q.project); if (task.project !== (old ?? project)!.id) { task.project = (old ?? project)!.id; delete task.section; } }
+  return { task: apply(task, {}), project };
+}
+export const current = (id: string) => cols.items.get(id) as T | undefined;
