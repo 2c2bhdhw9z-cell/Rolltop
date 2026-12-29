@@ -36,6 +36,7 @@ const thisYear = () => new Date().getFullYear();
 export function plainNumber(t: string): number | null {
   if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) return Number(t);
   if (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)) return Number(t.replace(/,/g, ''));
+  if (/^[+-]?(\d+|\d{1,3}(\.\d{3})+),\d+$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.')); // 1,5 and 1.234,50 as written in much of Europe
   return null;
 }
 const CUR = '€|\\$|£|¥|₹|₽|₺|₩|kr|zł|CHF|EUR|USD|GBP|Fr\\.';
@@ -47,7 +48,7 @@ export function parseTyped(text: string, loc: Locale = DEFAULT_LOCALE): Typed {
   const first = t.charCodeAt(0);
   if (first > 64 && first < 123 && t.length > 24) return { v: text };
   let n = plainNumber(t);
-  if (n !== null) return { v: n, ...(t.includes(',') ? { nf: /\.\d/.test(t) ? '#,##0.00' : '#,##0' } : /e/i.test(t) ? { nf: '0.00E+00' } : {}) };
+  if (n !== null) return { v: n, ...(/,\d{3}(\D|$)|\.\d+,/.test(t) ? { nf: /[.,]\d+$/.test(t) && !/,\d{3}$/.test(t) ? '#,##0.00' : '#,##0' } : /e/i.test(t) ? { nf: '0.00E+00' } : {}) };
   if (/^true$/i.test(t)) return { v: true }; if (/^false$/i.test(t)) return { v: false };
   let m: RegExpExecArray | null;
   if (t.endsWith('%')) { n = plainNumber(t.slice(0, -1).trim()); if (n !== null) return { v: Number((n / 100).toPrecision(15)), nf: /\.\d/.test(t) ? '0.00%' : '0%' }; }

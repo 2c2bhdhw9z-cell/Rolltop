@@ -1,0 +1,278 @@
+[
+ {
+  "part": "Sheets",
+  "feature": "Start with an empty sheet and type",
+  "how": "open Sheets, click Empty sheet and type Tea at once, without clicking first; Tab goes right, Enter goes back under the first cell",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Edit a cell in place",
+  "how": "double click a filled cell or press F2; change the text and press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Edit in the formula bar",
+  "how": "click a cell, click into the long field above the sheet, change the text and press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Escape puts the old content back",
+  "how": "type over a filled cell and press Escape; the old value returns and a notice offers Keep what I typed",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Point at cells while writing a formula",
+  "how": "type 1 in A1 and 2 in B1, in C1 type =, click A1, type +, click B1, press Enter; C1 shows 3. The names in the formula have the colour of the marked cells",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Point with the arrow keys",
+  "how": "type = in a cell, press the arrow keys to walk to another cell, press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Help while typing a function",
+  "how": "type =xl in a cell; a list offers XLOOKUP, Tab takes it, then a hint shows which value comes next",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "See the result before Enter",
+  "how": "type =SUM(1,2 in a cell; under it stands Gives 3. The missing bracket is added on Enter",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Browse all functions",
+  "how": "click the fx button beside the formula bar, search for round, click a function; it starts in the cell",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Say what is wrong with a formula",
+  "how": "type =1/0 or =FOO(1) and Enter, then click the cell; a note under it explains the error in words",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Notice a formula that needs itself",
+  "how": "type =B1 in A1 and =A1 in B1; both show #CYCLE! and the note explains it; put a number in B1 and both are fine",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Results that fill several cells",
+  "how": "type some names with repeats in A1 to A6, then =SORT(UNIQUE(A1:A6)) in C1; the list fills the cells below and follows changes",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Fill by dragging the small square",
+  "how": "type Mon in a cell, drag the square at its lower right corner down; the weekdays go on. Two numbers go on as a series, formulas follow their rows",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Fill down with a double click",
+  "how": "put a formula beside a filled column and double click the small square; it is copied down to the last row",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Copy, cut and paste",
+  "how": "select cells, Ctrl+C, click elsewhere, Ctrl+V; formulas follow. After Ctrl+X other formulas still find the moved cells",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Paste only values or looks",
+  "how": "copy a cell with a formula, right click another cell, Paste only, Values",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Paste a table from elsewhere",
+  "how": "copy a table from a web page or another program and press Ctrl+V; numbers and dates are understood",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Move cells by dragging the edge",
+  "how": "select a cell, take the blue border with the mouse and drag it; hold Ctrl to copy",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Undo and redo",
+  "how": "change several things, press Ctrl+Z several times and Ctrl+Y; the selection goes to where the change was",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Dates, money and percent as typed",
+  "how": "type 29/12/2026, €5 and 12.5% into three cells; they become a date, an amount and a percentage to calculate with",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Number formats",
+  "how": "select a number, open the list that says Automatic and choose Money, Date in words or Own format; the .0 and .00 buttons change the decimals",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Bold, colours and lines",
+  "how": "select cells, click Bold, Text colour, Cell colour, and Lines around cells",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Wrap text",
+  "how": "type a long sentence, press Enter, select it again and click Wrap text; the row grows. Alt+Enter makes a new line while typing",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Join cells",
+  "how": "select a few cells and click Join cells; click it again to separate them",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Column widths",
+  "how": "drag the edge between two column letters; a double click there fits the width to the content",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Insert, delete and hide rows and columns",
+  "how": "right click a row number or column letter; formulas follow. Hidden ones show a brass mark and come back with Show hidden rows",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Freeze rows and columns",
+  "how": "open More tools, View, Freeze the first row and scroll down; the row stays",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Sort a table",
+  "how": "right click a cell in a table, Sort, Sort A to Z; the heading stays on top. By several columns... sorts by more",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Filter a table",
+  "how": "click into a table and on Filter this table, then on the small arrow in a heading; untick values or set a condition and click Apply",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Sum with one click",
+  "how": "click the empty cell under a column of numbers, press Alt+= or the sum button and choose Sum; the range is already marked, press Enter",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Sum, average and count of a selection",
+  "how": "select several numbers; the figures stand at the bottom right, click them to see more and to copy one",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Make a chart",
+  "how": "select a table with headings and click Chart, Columns; move the mouse over the bars for the values. Bars, line, area, pie and points are there too",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Change a chart",
+  "how": "double click a chart; change its kind, title, colours and cells at the side, drag it, and drag its corner to resize it",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Colour rules",
+  "how": "select numbers, More tools, Colour rules, New rule; write 30 as the value and all larger numbers turn green. Colour scale and bars are under Look at",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Choice from a list",
+  "how": "select cells, More tools, What may be entered, Choice from a list, write one choice per line; the cells get an arrow with the choices and refuse other text",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Tick boxes",
+  "how": "select cells, More tools, What may be entered, Tick box; click a box or press Space to tick it",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Comments",
+  "how": "right click a cell, Comment, write and click Keep; a brass corner marks the cell and the comment shows when the mouse is over it",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Names for cells",
+  "how": "select cells, write prices into the field at the top left and press Enter; then =SUM(prices) works. The same field jumps to a cell such as C40",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Several sheets",
+  "how": "click the plus at the bottom, double click a tab to rename it, drag tabs to order them; formulas can point at cells of another sheet by clicking its tab",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Find and replace",
+  "how": "press Ctrl+F, type a word, Enter goes from one to the next in all sheets; the Replace button opens the second field",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Bring in Excel and CSV files",
+  "how": "on the first page of Sheets click From this computer or From the cabinet and choose an .xlsx or .csv file; the original stays unchanged",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Export to Excel or CSV",
+  "how": "File, Export, Excel workbook to this computer; formulas, looks, charts, comments and rules are in the file",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Print or save as PDF",
+  "how": "File, Print or PDF, or Ctrl+P; the cells and the charts are on the page",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Start from a ready sheet",
+  "how": "on the first page click Monthly budget, Loan, Working hours, Invoice or Comparison; type over the example numbers and everything follows",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Earlier copies of a sheet",
+  "how": "change something, wait a moment, then File, Earlier copies; look at one and bring it back",
+  "status": "built"
+ },
+ {
+  "part": "Sheets",
+  "feature": "Large tables",
+  "how": "bring in a CSV file with 50,000 rows and scroll through it, or type =SUM(A:A); it stays quick",
+  "status": "built"
+ }
+]
