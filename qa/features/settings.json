@@ -1,0 +1,122 @@
+[
+ {
+  "part": "Settings",
+  "feature": "Daylight, lamplight, as the device, or by the clock",
+  "how": "open Settings, Look, choose By the clock and set the two times around now; the whole desk turns to lamplight at once and stays so after a reload",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Desk finishes and your own colours",
+  "how": "Settings, Look: click Manila, then Your own and pick a Surface and a Cabinet colour; desk, pigeonholes and drawers change while you pick",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Ink colour that stays readable",
+  "how": "Settings, Look, Ink: open the colour field at the end and choose a pale yellow; buttons and links take it, moved until it can be read, and a line says so",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Text size",
+  "how": "Settings, Look, Text size: Larger; writing and buttons grow in every window and after a reload",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Stronger lines and text",
+  "how": "Settings, Look: switch on Stronger lines and text; edges and grey text get darker everywhere",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Less motion",
+  "how": "Settings, Look, Motion: Off, then open a menu or pull the lid down; nothing slides",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Put the look back, with undo",
+  "how": "Settings, Look: Put it back, then Undo in the message at the bottom right",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Choose and order the pigeonholes",
+  "how": "Settings, Pigeonholes: Keep an app from the lower list, drag its dotted handle up, take another out with the cross; the back of the desk follows at once",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Manage drawers",
+  "how": "Settings, Drawers: Add a drawer, type a name, move it with the handle or arrow keys, remove it under the three dots and press Undo; its windows come back with it",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Quiet and muted apps",
+  "how": "Settings, Notices: Send a notice pops up; switch Quiet on and send again: nothing pops up but the bell counts it. The list below does the same for single apps",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Default app per file ending",
+  "how": "Settings, Opening files: choose another app next to an ending that several apps can open, then open such a file from Find; Usual apps brings the first choice back",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Name, colour and picture",
+  "how": "Settings, Account: change your name and press Enter, pick a colour, Add a picture from the computer or the cabinet, drag and zoom it in the circle, Use this picture; the top right corner shows it at once",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Pull the lid down by itself",
+  "how": "Settings, Lid and password: By itself, After a minute; leave the desk alone for a minute and the lid comes down",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Change the password",
+  "how": "Settings, Lid and password: fill in the three fields; other browsers signed in to the account go back to the sign-in page",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "See and close open sessions",
+  "how": "sign in with the same account in a private window; Settings, Lid and password lists both; Sign out closes the other one",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Pause and clear the daybook",
+  "how": "Settings, What the desk remembers: Tear out, The last hour or Everything; or switch Keep a daybook off, change a file and see that no line is added",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "See what takes room",
+  "how": "Settings, Storage: a bar and a table by kind, the biggest files with Move to Trash and Undo, Empty the Trash, and removing earlier copies",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Download everything as a zip",
+  "how": "Settings, Take out or delete: Download the zip; it holds the cabinet in its folders, the Trash and the data of the apps as JSON",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Delete the account",
+  "how": "with a throw-away account: Settings, Take out or delete, Delete my account, a wrong password is refused, the right one leads to the sign-in page and the account is gone",
+  "status": "built"
+ },
+ {
+  "part": "Settings",
+  "feature": "Find a setting",
+  "how": "type dark, clipboard or zip into Find a setting and press Enter; the right page opens and the setting lights up",
+  "status": "built"
+ }
+]

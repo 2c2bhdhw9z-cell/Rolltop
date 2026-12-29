@@ -1,16 +1,15 @@
 // The engine room: true numbers about this server, measured here every five seconds, and the person's own connections.
 import { cpus, freemem, loadavg, totalmem } from 'node:os';
-import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, q } from '../db.js';
 import { live } from '../live.js';
 
 const EVERY = 5000; const KEEP = 121; const samples = []; let requests = 0;
-const delay = monitorEventLoopDelay({ resolution: 20 }); delay.enable(); let cpu = process.cpuUsage(); let at = process.hrtime.bigint();
+let cpu = process.cpuUsage(); let at = process.hrtime.bigint();
 function measure() {
-  const t = process.hrtime.bigint(); const ms = Number(t - at) / 1e6; const used = process.cpuUsage(cpu); cpu = process.cpuUsage(); at = t; const d = delay.percentile(95) / 1e6; delay.reset();
-  samples.push({ at: Date.now(), cpu: Math.round(((used.user + used.system) / 1000 / ms) * 1000) / 10, memory: process.memoryUsage().rss, requests: Math.round((requests / ms) * 60000), wait: Math.max(0, Math.round((d - 20) * 10) / 10) || 0 });
+  const t = process.hrtime.bigint(); const ms = Number(t - at) / 1e6; const used = process.cpuUsage(cpu); cpu = process.cpuUsage(); at = t;
+  samples.push({ at: Date.now(), cpu: Math.round(((used.user + used.system) / 1000 / ms) * 1000) / 10, memory: process.memoryUsage().rss, requests: Math.round((requests / ms) * 60000) });
   requests = 0; if (samples.length > KEEP) samples.shift();
 }
 setInterval(measure, EVERY).unref();

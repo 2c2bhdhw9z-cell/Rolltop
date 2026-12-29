@@ -1,0 +1,56 @@
+[
+ {
+  "part": "Carbon copies",
+  "feature": "Everything you copy is kept",
+  "how": "copy two pieces of text in any window with Ctrl+C, open Carbon copies; both lie there, the newest on top",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Paste an earlier copy where you were typing",
+  "how": "click into a text field, press Ctrl+Alt+V, type a word of the copy and press Enter; it lands at the cursor and the window closes again",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Paste changed",
+  "how": "right-click a copy, Paste changed, In one line, In capitals or In small letters",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Pin and name copies",
+  "how": "press the pin on a copy, then three dots, Give it a name; choose Pinned at the top to see only those",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Search with marks",
+  "how": "type into Search what you copied; matching words are marked in the slips",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Show all of a long copy",
+  "how": "copy a long text and press Show all, then Show less",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Throw away with undo",
+  "how": "three dots, Throw away, then Undo; the copy returns to its old place with its name and pin",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Keep a copy as a file",
+  "how": "three dots, Keep it as a file, choose a folder; Open in the message shows it",
+  "status": "built"
+ },
+ {
+  "part": "Carbon copies",
+  "feature": "Pause keeping copies",
+  "how": "three dots at the top right, Keep what I copy; copy something: it is not added. Keep them again goes on",
+  "status": "built"
+ }
+]

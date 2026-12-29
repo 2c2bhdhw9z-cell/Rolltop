@@ -1,0 +1,38 @@
+[
+ {
+  "part": "Engine room",
+  "feature": "Live gauges",
+  "how": "open Engine room and wait ten seconds; processor, memory, requests and answer time move on. Point at a line to read one moment",
+  "status": "built"
+ },
+ {
+  "part": "Engine room",
+  "feature": "Facts about the server and this page",
+  "how": "Engine room, Gauges, lower half: running time, load, free memory, database size, people at their desks, your files",
+  "status": "built"
+ },
+ {
+  "part": "Engine room",
+  "feature": "Every open window in one list",
+  "how": "Engine room, Windows: click a name to go there, also in another drawer or tucked away; Close closes it, Close all others clears the rest",
+  "status": "built"
+ },
+ {
+  "part": "Engine room",
+  "feature": "Who is signed in and how many pages are open",
+  "how": "open the desk in a second tab, then Engine room, Signed in: this browser shows 2 pages open",
+  "status": "built"
+ },
+ {
+  "part": "Engine room",
+  "feature": "Reminders waiting on the server",
+  "how": "set a reminder on a task or an alarm; Engine room, Reminders lists it with its time; the bell with a line cancels it, Undo brings it back",
+  "status": "built"
+ },
+ {
+  "part": "Engine room",
+  "feature": "Errors since the page was opened",
+  "how": "Engine room, Errors: says that nothing went wrong, or lists each error with its time, to copy or clear",
+  "status": "built"
+ }
+]
