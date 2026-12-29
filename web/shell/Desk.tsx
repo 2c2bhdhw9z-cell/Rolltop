@@ -10,8 +10,10 @@ import { Find } from './Find';
 import { Bell, Calendar as DayPanel, UserPanel, AllApps, Shortcuts } from './Panels';
 import { Slats, useClock } from './Lid';
 import { useLook } from './look';
+import { startTracking } from './track';
 import { Tour } from './Tour';
 
+startTracking();
 let leaving = false;
 export async function lockDesk(setLid: (s: any) => void) { if (leaving) return; leaving = true; setLid('falling'); await flushEverywhere(); await Promise.all([request('POST', '/api/auth/lock', {}).catch(() => {}), new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 620))]); location.replace('/'); }
 export async function signOut() { if (leaving) return; leaving = true; await flushEverywhere(); await request('POST', '/api/auth/logout', {}).catch(() => {}); location.replace('/'); }
@@ -34,6 +36,7 @@ export function Desk({ roll, fresh }: { roll?: boolean; fresh?: boolean }) {
     else if (c === 'mod+alt+arrowleft') put({ place: 'left' }); else if (c === 'mod+alt+arrowright') put({ place: 'right' }); else if (c === 'mod+alt+arrowup') put({ place: cur?.place === 'full' ? 'free' : 'full' }); else if (c === 'mod+alt+arrowdown') put({ tucked: true });
     else if (c === 'mod+alt+w' && cur) { e.preventDefault(); D.close(cur.id); }
     else if (c === 'alt+`' || c === 'alt+q' || (e.altKey && e.code === 'Backquote')) { const l = D.get().wins.filter((w) => w.drawer === D.get().current && !w.tucked).sort((a, b) => a.z - b.z); if (l.length > 1) { e.preventDefault(); D.focus(l[0].id); } }
+    else if (c === 'mod+alt+v' && D.appById.has('carbon')) { e.preventDefault(); D.open('carbon', { quick: true, at: Date.now() }); }
     else if (c === 'mod+/' ) { e.preventDefault(); setPanel((p) => (p === 'keys' ? null : 'keys')); }
   }; window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true); }, []);
   useEffect(() => live.on('desk.open', (m) => D.open(m.app, m.args)), []); useEffect(() => live.on('desk.lock', lock), []); // Settings asks for the lid this way

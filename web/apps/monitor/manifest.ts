@@ -1,0 +1,2 @@
+import type { Manifest } from '@rt/sdk';
+export default { id: 'monitor', name: 'Engine room', blurb: 'What is really going on: load, memory, windows, reminders, errors', category: 'system', icon: 'monitor', tone: 'moss', size: { w: 820, h: 600, minW: 330, minH: 320 }, single: true, keywords: ['task manager', 'performance', 'memory', 'server', 'load', 'windows', 'errors', 'connections', 'monitor', 'reminders'] } satisfies Manifest;

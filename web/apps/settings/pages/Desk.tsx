@@ -29,7 +29,7 @@ export function Holes() {
   const remove = (a: Manifest) => { const was = pins; put(ids.filter((x) => x !== a.id)); os.toast(`${a.name} is out of the pigeonholes. It is still under All apps.`, { action: { label: 'Undo', run: () => setPins(was) } }); };
   const back = () => { const was = pins; setPins(D.DEFAULT_PINS); os.toast('The first set of apps is back.', { action: { label: 'Undo', run: () => setPins(was) } }); };
   return <>
-    <Group id="pins" title="Within reach" tools={<Button size="s" variant="quiet" icon="restore" disabled={JSON.stringify(pins) === JSON.stringify(D.DEFAULT_PINS)} onClick={back}>First set</Button>}>
+    <Group id="pins" title="Within reach" tools={<Button size="s" variant="quiet" icon="undo" disabled={JSON.stringify(pins) === JSON.stringify(D.DEFAULT_PINS)} onClick={back}>First set</Button>}>
       <p className="set-note">These stand along the back of the desk in this order. What does not fit there is one click away under All apps.</p>
       {kept.length ? <Sortable label="Apps in the pigeonholes" items={kept} id={(a) => a.id} name={(a) => a.name} onMove={(id, to) => { const l = ids.filter((x) => x !== id); l.splice(to, 0, id); put(l); }} render={(a) => <><Chip app={a} /><span className="set-sort-text"><b>{a.name}</b><small>{a.blurb}</small></span><IconButton icon="close" size="s" label={`Take ${a.name} out`} onClick={() => remove(a)} /></>} /> : <p className="set-none">Nothing here. Add apps from the list below.</p>}
     </Group>
@@ -78,8 +78,8 @@ export function Opening() {
   const choice = rows.filter(([, l]) => l.length > 1); const t = q.trim().toLowerCase().replace(/^\*/, ''); const hit = (list: typeof rows) => list.filter(([e, l]) => !t || e.includes(t) || l.some((a) => a.name.toLowerCase().includes(t)));
   const node = (e: string) => ({ name: `x${e}`, kind: 'file', mime: null }); const set = (e: string, id: string, usual: string) => { const n = { ...own }; if (id === usual) delete n[e]; else n[e] = id; setOwn(n); };
   const reset = () => { const was = own; setOwn({}); os.toast('Every file opens with its usual app again.', { action: { label: 'Undo', run: () => setOwn(was) } }); };
-  if (!rows.length) return <EmptyState icon="file" title="No app opens files yet" />;
-  return <Group id="defaults" title="Double-click opens" tools={<><SearchField value={q} onChange={setQ} placeholder="Filter, for example .csv" className="set-filter" />{Object.keys(own).length > 0 && <Button size="s" variant="quiet" icon="restore" onClick={reset}>Usual apps</Button>}</>}>
+  if (!rows.length) return <div data-set="defaults"><EmptyState icon="file" title="No app on this desk opens files" /></div>;
+  return <Group id="defaults" title="Double-click opens" tools={<><SearchField value={q} onChange={setQ} placeholder="Filter, for example .csv" className="set-filter" />{Object.keys(own).length > 0 && <Button size="s" variant="quiet" icon="undo" onClick={reset}>Usual apps</Button>}</>}>
     {choice.length > 0 && <p className="set-note">Several apps can open these. The others stay under “Open with” in Files.</p>}
     <ul className="set-plain set-ends">{hit(choice).map(([e, l]) => { const now = D.appsFor(node(e))[0]; const usual = D.usualApp(e)?.id || l[0].id; return <li key={e}><code>{e}</code><Select label={`Files ending in ${e} open with`} hideLabel value={now?.id || null} onChange={(id) => set(e, id, usual)} options={l.slice().sort(byName).map((a) => ({ value: a.id, label: a.name, icon: a.icon, hint: a.id === usual ? 'Usual' : undefined }))} /></li>; })}</ul>
     {hit(rows.filter(([, l]) => l.length === 1)).length > 0 && <><h3 className="set-sub">Only one app opens these</h3><ul className="set-plain set-ends">{hit(rows.filter(([, l]) => l.length === 1)).map(([e, l]) => <li key={e}><code>{e}</code><span className="set-only"><Chip app={l[0]} size={14} />{l[0].name}</span></li>)}</ul></>}

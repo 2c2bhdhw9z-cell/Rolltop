@@ -21,12 +21,12 @@ export default function carbon(app) {
     const b = await ctx.json(2 * 1024 * 1024); if (typeof b.text !== 'string' || !b.text) fail(400, 'invalid', 'There is nothing to keep.');
     if (Buffer.byteLength(b.text) > MAX) fail(413, 'too_large', 'That is too long for a carbon copy (200 KB at most).');
     if (setting(me(ctx), 'carbon.paused', false)) return { item: null, paused: true };
-    const label = text(b.label, 200, 'The label');
+    const label = text(b.label, 200, 'The label'); const at = Number.isFinite(b.createdAt) && b.createdAt > 0 && b.createdAt <= now() ? Math.round(b.createdAt) : now(); // an undone removal goes back to its old place
     const r = tx(() => {
       // The same text again moves its copy to the top instead of filling the list.
       const old = q('SELECT * FROM carbon WHERE user_id = ? AND text = ? ORDER BY created_at DESC LIMIT 1').get(me(ctx), b.text); const id = old?.id || uid();
-      if (old) q('UPDATE carbon SET created_at = ?, label = CASE WHEN ? = \'\' THEN label ELSE ? END WHERE id = ?').run(now(), label, label, id);
-      else q('INSERT INTO carbon (id, user_id, text, label, app, created_at) VALUES (?,?,?,?,?,?)').run(id, me(ctx), b.text, label, appId(b.app), now());
+      if (old) q('UPDATE carbon SET created_at = ?, label = CASE WHEN ? = \'\' THEN label ELSE ? END WHERE id = ?').run(at, label, label, id);
+      else q('INSERT INTO carbon (id, user_id, text, label, app, created_at) VALUES (?,?,?,?,?,?)').run(id, me(ctx), b.text, label, appId(b.app), at); if (b.pinned === true) q('UPDATE carbon SET pinned = 1 WHERE id = ?').run(id);
       q('DELETE FROM carbon WHERE user_id = ? AND pinned = 0 AND id IN (SELECT id FROM carbon WHERE user_id = ? AND pinned = 0 ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?)').run(me(ctx), me(ctx), KEEP);
       return q('SELECT * FROM carbon WHERE id = ?').get(id);
     });

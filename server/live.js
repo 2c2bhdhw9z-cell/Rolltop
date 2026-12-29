@@ -14,6 +14,9 @@ export const live = {
   /** fn(userId, online) when a user's first page opens or last page closes. */
   onPresence(fn) { watchers.add(fn); },
   online: (userId) => [...sockets].some((c) => c.userId === userId),
+  /** The open pages of one person, for the Engine room. */
+  pagesOf: (userId) => [...sockets].filter((c) => c.userId === userId).map((c) => ({ sessionId: c.sessionId, client: c.client, since: c.since })),
+  count: () => sockets.size,
   onlineIds: () => new Set([...sockets].map((c) => c.userId)),
   dropSession(sessionId, reason) { for (const c of sockets) if (c.sessionId === sessionId) { c.dropped = true; try { c.ws.send(JSON.stringify({ type: reason })); } catch {} c.ws.close(4001, reason); } },
 };
@@ -26,7 +29,7 @@ export function attachLive(server) {
     const s = url.pathname === '/api/live' && sameOrigin(req) ? sessionFromCookie(req) : null;
     if (!s || s.locked) { socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n'); socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const conn = { ws, userId: s.user_id, sessionId: s.id, client: url.searchParams.get('client') || '', alive: true };
+      const conn = { ws, userId: s.user_id, sessionId: s.id, client: url.searchParams.get('client') || '', alive: true, since: Date.now() };
       const first = !live.online(conn.userId);
       sockets.add(conn);
       if (first) watchers.forEach((f) => f(conn.userId, true));

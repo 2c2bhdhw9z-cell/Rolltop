@@ -47,7 +47,7 @@ export function Look() {
       <Row id="scale" title="Text size"><Segmented label="Text size" value={scale} onChange={setScale} options={[{ value: 0.9, label: 'Small' }, { value: 1, label: 'Normal' }, { value: 1.15, label: 'Large' }, { value: 1.3, label: 'Larger' }]} /></Row>
       <Row id="contrast" title="Stronger lines and text" hint="Darker writing and clearer edges around everything."><Toggle label="Stronger lines and text" hideLabel checked={contrast === 'more'} onChange={(v) => setContrast(v ? 'more' : 'normal')} /></Row>
       <Row id="motion" title="Motion" hint={motion === 'off' ? 'Nothing moves by itself.' : motion === 'calm' ? 'The lid and notices appear without sliding.' : 'Rolltop always follows this device when it asks for less motion.'}><Segmented label="Motion" value={motion} onChange={setMotion} options={[{ value: 'full', label: 'Full' }, { value: 'calm', label: 'Calm' }, { value: 'off', label: 'Off' }]} /></Row>
-      <Row id="reset-look" title="Put the look back" hint="Everything on this page as it was on the first day."><Button icon="restore" disabled={!changed} onClick={reset}>Put it back</Button></Row>
+      <Row id="reset-look" title="Put the look back" hint="Everything on this page as it was on the first day."><Button icon="undo" disabled={!changed} onClick={reset}>Put it back</Button></Row>
     </Group>
   </>;
 }

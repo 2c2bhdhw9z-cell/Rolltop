@@ -1,0 +1,20 @@
+/* Slips of thin copy paper: the writing has the violet of a carbon sheet. */
+.app-carbon { --carbon: #40307E; --slip: #F4F2FA; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--paper-2); }
+[data-light='lamp'] .app-carbon { --carbon: #CFC4FF; --slip: #26243A; }
+.app-carbon .cc-find { flex: 1 1 150px; min-width: 0; }
+.app-carbon .cc-paused { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--brass-soft); border-bottom: 1px solid var(--line); } .app-carbon .cc-paused span { flex: 1; }
+.app-carbon .cc-list { flex: 1; min-height: 0; overflow: auto; list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.app-carbon .cc-slip { flex: none; position: relative; padding: 10px 12px 6px; background: var(--slip); border-radius: var(--r-paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--carbon) 20%, transparent), var(--shadow-1); }
+.app-carbon .cc-slip.is-at { box-shadow: 0 0 0 2px var(--accent), var(--shadow-1); }
+.app-carbon .cc-slip.is-pinned { border-top: 3px solid var(--brass); }
+.app-carbon .cc-slip h3 { font-size: var(--t-14); padding-bottom: 3px; overflow-wrap: anywhere; }
+.app-carbon .cc-name { width: 100%; height: 30px; margin-bottom: 5px; padding: 0 8px; background: var(--field); border: 1px solid var(--accent); border-radius: var(--r-ctl); font-weight: 600; outline: 2px solid var(--brass); outline-offset: 1px; }
+.app-carbon .cc-text { font-family: var(--font-mono); font-size: var(--t-13); line-height: 1.5; color: var(--carbon); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; user-select: text; }
+.app-carbon .cc-text.is-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.app-carbon .cc-text i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -2px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
+.app-carbon mark { background: color-mix(in srgb, var(--brass) 45%, transparent); color: inherit; border-radius: 2px; }
+.app-carbon .cc-slip footer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 4px; min-height: 34px; }
+.app-carbon .cc-slip small { color: var(--ink-2); font-size: var(--t-13); }
+.app-carbon .cc-more { color: var(--accent); font-size: var(--t-13); text-decoration: underline; text-underline-offset: 2px; }
+.app-carbon .cc-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.app-carbon .cc-foot { flex: none; padding: 5px 12px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--t-13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
