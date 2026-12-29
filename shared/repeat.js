@@ -164,14 +164,15 @@ export function splitRule(rule, startDay, day) {
 /** The same rule for a series that moved from one day to another (dragging a weekly event from Tuesday to Thursday). */
 export function moveRule(rule, from, to) {
   const by = daysBetween(from, to); if (!by) return rule; const r = { ...rule }; const b = dayNum(to); const q = parts(b); const a = parts(dayNum(from));
-  if (r.every === 'week' && r.days?.length) r.days = [...new Set(r.days.map((d) => mod(d + by, 7)))].sort();
+  const many = r.every === 'week' && r.days?.length > 1; // Monday and Wednesday: moving a Wednesday leaves the Mondays alone
+  if (r.every === 'week' && r.days?.length) r.days = [...new Set(r.days.map((d) => (!many || d === weekdayOf(dayNum(from)) ? mod(d + by, 7) : d)))].sort();
   if (r.every === 'day' && r.days?.length) delete r.days;
   if (r.every === 'month' || r.every === 'year') {
     if (r.nth?.length === 1) { const len = daysInMonth(q.y, q.m); const n = Math.ceil(q.d / 7); r.nth = [{ n: r.nth[0].n < 0 && q.d > len - 7 ? -1 : n > 4 ? -1 : n, day: weekdayOf(b) }]; }
     else if (r.dates?.length === 1) r.dates = [r.dates[0] < 0 && q.d === daysInMonth(q.y, q.m) ? -1 : q.d];
     if (r.every === 'year' && r.months?.length === 1 && r.months[0] === a.m) r.months = [q.m];
   }
-  if (r.until) r.until = shiftDay(r.until, by);
+  if (r.until && (!many || by > 0)) r.until = shiftDay(r.until, by);
   return r;
 }
 

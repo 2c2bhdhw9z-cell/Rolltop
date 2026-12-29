@@ -14,7 +14,7 @@ export function weekdayOf(n: number): number;
 export function shiftDay(key: string, by: number): string;
 export function daysBetween(a: string, b: string): number;
 export function daysInMonth(y: number, m: number): number;
-export function isZone(z: unknown): z is string;
+export function isZone(z: unknown): boolean;
 export function localZone(): string;
 export function offsetAt(ms: number, zone: string): number;
 export function wallOf(ms: number, zone: string): { n: number; day: string; min: number };

@@ -91,7 +91,7 @@ test('left out days and the next one', () => {
 });
 test('split and move a series', () => {
   const s = R.splitRule({ every: 'week', days: [2], count: 10 }, '2026-12-29', '2027-01-12'); eq(s, { before: { every: 'week', days: [2], until: '2027-01-11' }, after: { every: 'week', days: [2], count: 8 }, done: 2 });
-  eq(R.moveRule({ every: 'week', days: [2, 4] }, '2026-12-29', '2026-12-30').days, [3, 5]); eq(R.moveRule({ every: 'month', dates: [31] }, '2026-12-31', '2027-01-04').dates, [4]);
+  eq(R.moveRule({ every: 'week', days: [2, 4] }, '2026-12-29', '2026-12-30').days, [3, 4]); eq(R.moveRule({ every: 'week', days: [2] }, '2026-12-29', '2027-01-01').days, [5]); eq(R.moveRule({ every: 'month', dates: [31] }, '2026-12-31', '2027-01-04').dates, [4]);
   eq(R.moveRule({ every: 'month', nth: [{ n: -1, day: 5 }] }, '2027-01-29', '2027-01-28').nth, [{ n: -1, day: 4 }]);
   assert.equal(R.alignStart({ every: 'week', days: [5] }, '2026-12-29'), '2027-01-01'); assert.equal(R.alignStart({ every: 'month', nth: [{ n: -1, day: 5 }] }, '2026-12-29'), '2027-01-29'); assert.equal(R.alignStart({ every: 'month', dates: [31] }, '2027-02-10'), '2027-02-28');
 });
