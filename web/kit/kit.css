@@ -294,8 +294,8 @@
 :where(.rk-badge) { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--paper-3); color: var(--ink); font-size: var(--t-12); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 :where(.rk-badge.is-brass) { background: var(--brass); color: var(--on-brass); }
 :where(.rk-badge.is-accent) { background: var(--accent); color: var(--on-accent); }
-:where(.rk-badge.is-good) { background: var(--good-soft); color: var(--good); }
-:where(.rk-badge.is-warn) { background: var(--warn-soft); color: var(--warn); }
+:where(.rk-badge.is-good) { background: var(--good-soft); color: color-mix(in srgb, var(--good) 80%, var(--ink)); }
+:where(.rk-badge.is-warn) { background: var(--warn-soft); color: color-mix(in srgb, var(--warn) 75%, var(--ink)); }
 :where(.rk-badge.is-bad) { background: var(--bad-soft); color: var(--bad); }
 :where(.rk-tag) { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); font-size: var(--t-13); line-height: 1.2; white-space: nowrap; }
 :where(.rk-tag > span) { overflow: hidden; text-overflow: ellipsis; }

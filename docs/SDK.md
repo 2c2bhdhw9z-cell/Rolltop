@@ -86,15 +86,31 @@ const [view, setView] = useSetting('tasks.view', 'list');  // small per-user set
 
 ## Kit (`@rt/kit`)
 
-All take `className` and `style` where it makes sense.
+Every component takes `className` and `style` where it makes sense, and passes other attributes on to its button or input. All rules in `kit.css` have no weight (`:where`), so one class of yours is enough to adjust something. The styles are already on the page: do not import them.
 
-`Icon {name,size?}` `Button {icon?,variant?:'plain'|'primary'|'danger'|'quiet',size?:'s'|'m',busy?}` `IconButton {icon,label,active?,size?}` `Toggle {checked,onChange,label}` `Checkbox {checked,onChange,label?}` `Segmented {value,onChange,options:[{value,label,icon?}]}` `Select {value,onChange,options:[{value,label}],label?}` `Slider {value,min,max,step?,onChange,label,format?}`
-`TextField {value,onChange(text),label?,placeholder?,icon?,onEnter?,autoFocus?}` `TextArea` `NumberField {value,onChange,min?,max?,step?}` `SearchField {value,onChange,placeholder}` `DateField {value:'YYYY-MM-DD',onChange}` `TimeField {value:'HH:MM'}` `ColourField {value,onChange,swatches?}` `TagField {value:string[],onChange}`
-`Toolbar` `ToolbarGroup` `Spacer` `StatusBar` `Sidebar {width?,collapsible?}` `SidebarItem {icon?,active?,count?,onClick}` `Split {side,main,sideWidth?,collapseBelow?}` (side slides over on narrow windows) `Tabs {value,onChange,tabs:[{id,label}]}`
-`Menu {trigger,items}` and `openMenu(event, items)` for context menus. items: `{label,icon?,run?,danger?,disabled?,checked?,keys?,items?}` or `'-'`.
-`Popover {trigger,children}` `Dialog {open,onClose,title,children,actions,width?}` (inside the window) `Tooltip {text}`
-`List {items,rowHeight,render,selected?,onSelect?}` (virtual) `Table {columns,rows,sort,onSort,onRowOpen,selected,onSelect}` (virtual) `EmptyState {icon,title,body,action?}` `Loading` `ErrorState {error,retry}` `Progress {value}` `Badge` `Tag {tone?,onRemove?}` `Avatar {user,size?}` `Kbd`
-`SaveState {doc}` `TiesPanel {subject}` `VersionsPanel {fileId,onRestored}`
+**Buttons.** `Icon {name,size?,title?}` (over 300 icons, see `web/kit/icons.tsx`; an unknown name draws a crossed box and logs an error) `fileIcon(node)` gives the icon name of a file. `Button {icon?,iconAfter?,variant?:'plain'|'primary'|'danger'|'quiet',size?:'s'|'m',busy?,active?,wide?,tooltip?}` `IconButton {icon,label,active?,size?,keys?,variant?,count?,busy?}` (label is the tooltip; `keys='mod+b'` is shown in it, not listened to) `Toggle {checked,onChange,label,hint?,hideLabel?,side?:'end'}` (`side='end'` for settings rows) `Checkbox {checked:boolean|'mixed',onChange,label?}` `Segmented {value,onChange,options:[{value,label,icon?}],label?,iconOnly?}` `Slider {value,min,max,step?,onChange,onCommit?,label,hideLabel?,format?}`
+
+**Fields.** All take `label?` (above the field; `hideLabel`, or being in a `Toolbar`, keeps it for screen readers only), `hint?`, `error?`.
+`TextField {value,onChange(text),placeholder?,icon?,after?,onEnter?(text),autoFocus?,type?,ref?}` `TextArea {value,onChange,rows?,grow?,maxRows?,onEnter?}` `SearchField {value,onChange,placeholder}` `NumberField {value:number|null,onChange,min?,max?,step?,unit?,plain?,decimals?}` (calls `onChange` on blur, Enter, arrows and the buttons, never while typing) `Select {value,onChange,options:[{value,label,icon?,hint?}],placeholder?,quiet?}` (a button with a list: in tests click it, then click the `option`) `DateField {value:'YYYY-MM-DD'|'',onChange,min?,max?,clearable?,weekStart?}` `TimeField {value:'HH:MM',onChange,every?}` `ColourField {value,onChange,swatches?,compact?,swatchesOnly?}` `TagField {value:string[],onChange,suggestions?}`. For something of your own: `Field {label,hint,error}` around it. Also `MonthGrid {value,onChange,marked?}`, `ColourPicker`, `dayString(date)`, `parseDay(text)`.
+
+**Layout.** `Toolbar {label?}` `ToolbarGroup` `Spacer` `StatusBar` `Tabs {value,onChange,tabs:[{id,label,icon?,count?,onClose?}],after?}`
+`Split {side,main,sideWidth?=220,collapseBelow?=560,sideLabel?='List',edge?:'right',resizable?,startOpen?,bar?}`: when the Split itself is narrower than `collapseBelow`, the side slides over the main part and a thin bar with a button named `sideLabel` opens it. If you have your own toolbar, set `bar={false}` and put `<SplitButton />` in it. Choosing a `SidebarItem` or a `List` row closes the slide-over; for your own buttons call `useCloseSide()`. `useSplit()` gives `{narrow,open,setOpen,toggle}`.
+`Sidebar {title?,tools?,footer?,width?,collapsible?,collapsed?,onCollapse?}` (no `width` inside a Split) `SidebarItem {icon?,tone?,active?,count?,indent?,tools?,onClick}` `SidebarHeading`
+
+**Floating.** `Menu {trigger,items,align?}` and `openMenu(event, items)` for context menus. items: `{label,icon?,run?,danger?,disabled?,checked?,keys?,hint?,items?}`, `{heading}` or `'-'`; `false` and `null` are skipped. `items` of a Menu may be a function.
+`Popover {trigger,children,align?,width?,label?}` (children may be `(close) => ...`; `open` and `onOpenChange` if you want to steer it) `Tooltip {text,keys?}` around one element.
+`Dialog {open,onClose,title,children,actions,width?,onSubmit?}`: inside the window, Enter in a one-line field calls `onSubmit`. It does not close on a click outside, so nothing typed is lost. The first field gets the focus; put `data-autofocus` on something else to change that.
+Menus, popovers and dialogs keep their Escape and their keys to themselves: your `useKeys` does not fire.
+
+**Lists.** Both fill their parent, so the parent needs a height (`min-height: 0` in a flex column). Rows need an `id`, or pass `getId`.
+`List {items,rowHeight?,render(item,{index,selected}),selected?:id,onSelect?(item),onOpen?(item),onContextMenu?(event,item),onDelete?,getText?,label,empty?}`: the arrow keys select, `getText` allows jumping by typing.
+`Table {columns:[{key,label,width?,align?:'end',render?(row),sortable?,hideBelow?,text?}],rows,sort:{key,dir:'asc'|'desc'},onSort,onRowOpen?(row),selected:ids,onSelect?(ids),onRowContextMenu?,onDelete?(ids),rowProps?,label,empty?}`: it does not sort by itself, use `sortRows(rows, sort)`. For grids of your own: `useVirtual(ref, count, rowHeight)`.
+
+**Telling.** `EmptyState {icon,title,body,action?}` (action: a Button or `{label,run,icon?}`) `Loading {label?,inline?}` `ErrorState {error,retry?,title?}` `Progress {value?,max?=1,label}` (no value: runs) `Badge {tone?:'plain'|'brass'|'accent'|'good'|'warn'|'bad'}` `Tag {tone?,onRemove?,onClick?,active?}` `Avatar {user,size?,showOnline?}` `Kbd {keys}`
+
+**Documents.** `SaveState {doc}` `TiesPanel {subject}` `VersionsPanel {fileId,onRestored(node)}`
+
+**Helpers.** `cx(...)` `readableOn(hex)` (text colour for a fill) `toneColour('moss')` `formatKeys('mod+s')` `useSize(ref)`. Colours, spacing (`--s-1`..`--s-16`), type (`--t-12`..`--t-34`), shadows and layers are in `web/kit/tokens.css`: use the variables, never fixed colours, so that lamplight works.
 
 ## Trying your work
 
