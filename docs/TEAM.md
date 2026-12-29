@@ -32,3 +32,13 @@ Read in this order: `PLAN.md`, `docs/DESIGN.md`, `docs/SDK.md`, your brief in `d
 ## Report
 
 End with at most 120 words: what works, what you could not finish, changes outside your folder. No code, no praise.
+
+## Economy (read this twice)
+
+The whole team shares one usage limit, and it already stopped us once for hours. What you spend, others cannot. So:
+
+- About 30 tool calls for a big app, 15 for a small one. Write whole files in one go. Do not re-read what you wrote or files you know.
+- One test script that clicks through everything, fixed and re-run a few times. At most 8 screenshots looked at in total: one wide in day, one in lamplight, one at 360, then only what you doubt.
+- Keep command output short (`| tail -20`). No long thinking about alternatives: pick one and build it.
+- Commit after every step. If the limit hits, only what is committed is safe.
+- The core of the brief done well beats every extra. Stop when the core is right, list what is missing in the report.
