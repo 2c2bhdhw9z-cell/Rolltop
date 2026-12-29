@@ -1,5 +1,5 @@
 /* Tasks: a ruled pad with a margin line. The ticks stand in the margin. */
-.app-tasks { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--paper); --rule: color-mix(in srgb, var(--tone-rust) 42%, transparent); }
+.app-tasks { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--paper); }
 .app-tasks .tasks-stage { position: relative; display: flex; flex: 1 1 0; min-height: 0; min-width: 0; }
 .app-tasks .tasks-main { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
 .app-tasks .tasks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -52,7 +52,7 @@
 .app-tasks.is-narrow .tasks-list { padding: 0 10px 20px; }
 .app-tasks .tasks-pad { position: relative; min-height: 100%; max-width: 980px; }
 .app-tasks .tasks-rows { position: relative; border-top: 1px solid var(--line); min-height: 8px; }
-.app-tasks .tasks-rows::before { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; left: 43px; width: 3px; border: solid var(--rule); border-width: 0 1px; pointer-events: none; }
+.app-tasks .tasks-rows::before { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; left: 43px; width: 1px; background: var(--tone-rust); box-shadow: 2px 0 0 var(--tone-rust); opacity: .5; pointer-events: none; }
 .app-tasks .tasks-rows:empty { border-top-color: transparent; }
 .app-tasks .tasks-rows:empty::before { display: none; }
 .app-tasks .tasks-group > header { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-top: 10px; }
@@ -107,6 +107,9 @@
 .app-tasks .tasks-events { display: flex; flex-direction: column; gap: 1px; padding: 0 0 8px; max-width: 980px; }
 .app-tasks .tasks-events button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 8px; border-radius: 3px; font-size: var(--t-13); color: var(--tone-sky); background: color-mix(in srgb, var(--tone-sky) 9%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-tasks .tasks-events b:empty { display: none; }
+
+.app-tasks.is-narrow .tasks-row .tasks-line { flex-basis: 100%; }
+.app-tasks.is-narrow .tasks-row .tasks-meta { justify-content: flex-start; padding-top: 1px; }
 
 /* several at once */
 .app-tasks .tasks-bulk { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px 8px 20px; background: var(--paper-2); border-top: 1px solid var(--line-2); --ctl: var(--ctl-s); }

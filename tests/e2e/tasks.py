@@ -22,7 +22,7 @@ with desk(apps=['tasks'], user='ana', width=1300, height=820) as d:
         except Exception: return False
     def step(name, f):
         try: f()
-        except Exception as e: ok(name + ' (stopped)', False, ' | '.join(str(e).split('\n')[:9])[:700]); kb.press('Escape')
+        except Exception as e: d.shot('tasks-fail'); ok(name + ' (stopped)', False, ' | '.join(str(e).split('\n')[:9])[:700]); kb.press('Escape')
 
     def s_quick():
         ok('empty account says what to do', seen(w.get_by_text('Write down the first task')))
@@ -93,6 +93,17 @@ with desk(apps=['tasks'], user='ana', width=1300, height=820) as d:
         t = d.tab(); t.wait_for_selector('.app-tasks [data-task]'); t.locator('.app-tasks').get_by_role('textbox', name='New task', exact=True).click(); t.keyboard.type('From the other tab'); t.keyboard.press('Enter'); p.wait_for_timeout(600); ok('live in a second tab', row('From the other tab').count() == 1); t.close()
         o = d.other('ben'); x = o.open('tasks'); ok('another person sees nothing of it', seen(x.get_by_text('Write down the first task'))); o.context.close(); d.host.desks.remove(o)
     step('done and paste', s_back)
+
+    def s_more():
+        item = lambda n: p.locator('.rk-menu-item', has_text=re.compile('^' + n)).last
+        go('All open tasks'); row('Eggs').click(button='right'); item('Priority').click(); item('High').click(); pause(300); ok('priority from the menu', rec('Eggs').get('priority') == 3); row('Eggs').click(button='right'); item('Date').click(); item('Pick a day').click(); w.locator('.rk-dialog [data-day="%s"]' % day(5)).first.click(); pause(300); ok('pick a day', rec('Eggs')['due'] == day(5), rec('Eggs'))
+        r = rec('Pay rent'); row('Pay rent').click(button='right'); item('Skip once').click(); pause(300); ok('skip once', rec('Pay rent')['due'] > r['due'] and not [x for x in recs() if x.get('done') and x['title'] == 'Pay rent']); kb.press('Control+z'); pause(300)
+        row('Pay rent').get_by_role('checkbox').click(); pause(400); go('Done'); row('Pay rent').get_by_role('checkbox').click(); pause(400); n = [x for x in recs() if x['title'] == 'Pay rent']; ok('opening a done repeat again puts it back into its series', len(n) == 1 and n[0]['due'] == r['due'], n)
+        w.locator('.rk-sidebar').get_by_role('button', name='home').click(button='right'); item('Rename').click(); kb.type('house'); kb.press('Enter'); pause(400); ok('rename a tag', 'house' in rec('Pay rent')['tags'])
+        go('Garden'); w.get_by_role('radio', name='List').or_(w.get_by_role('button', name='List', exact=True)).first.click(); w.get_by_role('button', name='More', exact=True).first.click(); item('Save as Markdown').click(); p.locator('.rt-ask').get_by_role('button', name=re.compile('Save')).click(); pause(600); f = d.api('GET', 'search?q=Garden'); ok('save as Markdown', 'Garden.md' in str(f), str(f)[:200])
+        p.locator('.rk-sidebar').get_by_role('button', name=re.compile('^Garden')).click(button='right'); item('Delete').click(); p.get_by_role('button', name=re.compile('Keep its tasks')).click(); pause(400); ok('delete a project, keep its tasks', rec('Dig') and not rec('Dig').get('project')); kb.press('Control+z'); pause(400); ok('undo brings project and tasks back', bool(rec('Dig').get('project')) and w.locator('.rk-sidebar').get_by_role('button', name=re.compile('^Garden')).count() == 1)
+        kb.press('Control+k'); p.locator('.rt-find input').fill('spade'); p.locator('.rt-find [role=option]', has_text='Find the spade').filter(has_not_text='Garden.md').first.click(); pause(500); ok('Find opens the task', w.locator('.tasks-detail textarea').first.input_value() == 'Find the spade'); w.get_by_role('button', name='Close details').click()
+    step('more', s_more)
 
     def s_look():
         d.api('POST', 'records/tasks.items', {'items': [{'title': f'Entry {i}', 'due': day(i % 9), 'order': i, 'done': i % 3 == 0, **({'doneAt': int(p.evaluate('Date.now()')) - (i % 20) * 86400000} if i % 3 == 0 else {})} for i in range(200)]}); d.lamp(); go('Upcoming'); row('Entry 1').click(); pause(200); d.shot('tasks-lamp'); go('Looking back'); pause(200); d.shot('tasks-back')

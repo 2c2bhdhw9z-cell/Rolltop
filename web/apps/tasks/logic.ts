@@ -33,8 +33,9 @@ export const sorters: Record<SortBy, (a: T, b: T) => number> = {
 export const withinDay = (a: T, b: T) => (a.time ?? '99').localeCompare(b.time ?? '99') || byOwn(a, b);
 
 export class Book {
-  byId = new Map<string, T>(); kids = new Map<string, T[]>(); projects = new Map<string, P>(); private names = new Map<string, P>();
-  constructor(public items: T[], public plist: P[], public today: string) {
+  byId = new Map<string, T>(); kids = new Map<string, T[]>(); projects = new Map<string, P>(); private names = new Map<string, P>(); items: T[]; plist: P[]; today: string;
+  constructor(items: T[], plist: P[], today: string) {
+    this.items = items; this.plist = plist; this.today = today;
     for (const t of items) this.byId.set(t.id, t);
     for (const p of plist) { this.projects.set(p.id, p); this.names.set(p.name.toLowerCase(), p); }
     for (const t of items) if (t.parent && t.parent !== t.id && this.byId.has(t.parent)) { const l = this.kids.get(t.parent); if (l) l.push(t); else this.kids.set(t.parent, [t]); }

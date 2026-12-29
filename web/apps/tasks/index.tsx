@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button, cx, Dialog, EmptyState, ErrorState, Icon, IconButton, Kbd, Loading, Menu, MonthGrid, openMenu, SearchField, Segmented, Sidebar, SidebarHeading, SidebarItem, Split, SplitButton, toneColour, type MenuItems } from '@rt/kit';
-import { api, files, newId, nextRepeat, os, plural, useCollection, useKeys, useLive, useNow, useSetting, type AppProps, type Quick as Parsed } from '@rt/sdk';
+import { api, files, newId, nextRepeat, os, plural, store, useCollection, useKeys, useLive, useNow, useSetting, type AppProps, type Quick as Parsed } from '@rt/sdk';
 import { change, current, drop, edit, finish, fromQuick, newProject, redo, removeTasks, say, skip, toggle, TONES, undo, unfinish, useHistory, useLinger } from './act';
 import { Detail } from './Detail';
 import { useDrag, type DragEnd } from './drag';
@@ -161,7 +161,7 @@ export default function Tasks({ win, args }: AppProps) {
     <SidebarHeading>Behind you</SidebarHeading><div data-side="done"><SidebarItem icon="done" active={view === 'done'} onClick={() => setView('done')}>Done</SidebarItem></div><SidebarItem icon="chart-bar" active={view === 'stats'} onClick={() => setView('stats')}>Looking back</SidebarItem>
   </Sidebar>;
 
-  if (!ready) return <div ref={root} className="app-tasks">{error ? <ErrorState error={error} /> : <Loading label="Fetching your tasks" />}</div>;
+  if (!ready) return <div ref={root} className="app-tasks">{error ? <ErrorState error={error} retry={() => { store('tasks.items').all(); }} /> : <Loading label="Fetching your tasks" />}</div>;
   const searchBox = <div ref={search} className="tasks-search"><SearchField value={query} onChange={(v) => { setQuery(v); setShown(100); }} placeholder="Search tasks" onBlur={() => { if (!query) setSearching(false); }} onKeyDown={(e) => { if (e.key === 'ArrowDown' && flat[0]) { e.preventDefault(); (e.target as HTMLElement).blur(); h.focus(flat[0]); } }} /></div>;
   return (
     <div ref={root} className={cx('app-tasks', narrow && 'is-narrow', win.width < 440 && 'is-tiny')}>

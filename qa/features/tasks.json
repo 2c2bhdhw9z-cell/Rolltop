@@ -1,0 +1,170 @@
+[
+ {
+  "part": "Tasks",
+  "feature": "Add a task in one line",
+  "how": "open Tasks, click 'Add a task for today', type 'Pay rent tomorrow 9am !high #home every month'; the words get coloured and chips under the line say Tomorrow, 9:00, High priority, home and Every month; press Enter, then open Upcoming",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Tell it that a word is only a word",
+  "how": "type 'Plan friday party' in the new task line and click the cross on the Friday chip; press Enter: the title keeps 'friday' and the task gets no Friday date",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Suggestions while typing",
+  "how": "type # or + in the new task line: your tags or projects are offered; arrow keys and Enter take one. '+Garden' with a new name makes the project",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "A half-typed task is never lost",
+  "how": "type a few words in the new task line, press Escape or reload the page: the words are still there",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Paste a list",
+  "how": "copy several lines of text and paste them into the new task line: each line becomes a task, bullets and boxes are taken away; the message offers Undo",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Today with overdue tasks",
+  "how": "open Today: overdue tasks stand on top; 'Move all to today' gives them today's date; what you tick off is kept under 'Done today'",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Upcoming days",
+  "how": "click Upcoming: the next days each have a heading and a plus button that adds a task to that day; later tasks are grouped by month",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Week planner",
+  "how": "click Week, drag a task from 'No date' to a day or from day to day; the buttons 'Week before' and 'Week after' turn the page; 'Add' under a day adds a task there",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Repeating tasks",
+  "how": "tick off a task that repeats: it comes back on its next day and a done copy is kept under Done; Undo in the message puts everything back",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Repeat in your own way",
+  "how": "open a task, click the button with the two sliders next to Repeat: every 2 weeks on Monday and Thursday, counted from the day it was done, until a date",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Skip a repeating task once",
+  "how": "right-click a repeating task and choose 'Skip once': it moves to its next day without being counted as done",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Steps under a task",
+  "how": "focus a task under another one and press Tab, or open a task and use 'Add a step'; the row shows 1/3 and folds; ticking the task ticks its steps, Undo opens them again",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Drag to order and to nest",
+  "how": "drag a task up or down, a line shows where it lands; pull it to the right to make it a step of the task above",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Drag onto the sidebar",
+  "how": "drag a task onto Today, a project, a tag or Done in the sidebar",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Projects with sections",
+  "how": "click 'New project', give it a name, then 'Add section'; right-click a project to rename, colour, move, put away or delete it (its tasks can be kept)",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Board",
+  "how": "open a project and choose Board: each section is a column; drag cards between columns, 'Add section' adds a column",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Several tasks at once",
+  "how": "Ctrl+click or Shift+click tasks: a bar at the bottom offers Done, Date, Project, Priority, Tags and Delete for all of them",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Undo and redo",
+  "how": "move, change or delete tasks, then press Ctrl+Z and Ctrl+Shift+Z, or use More; order, dates, steps and even a deleted project come back in their place",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Keyboard only",
+  "how": "press n for a new task, the arrow keys to move, Space to tick off, e to change the title, t and m for today and tomorrow, 1 to 3 for priority, Alt+arrow to move; press ? for the whole list",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Details that save themselves",
+  "how": "click a task: change title, date, time, priority, project, tags and note at the side; everything is saved while you type",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Reminders",
+  "how": "open a task with a date and choose a time under Reminder, for example '10 minutes before'; the notice arrives in the bell, also when Tasks is closed",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Tie a task to something",
+  "how": "open a task, click the plus next to 'Tied to' and pick a file, an event or a letter; click the tie to open it",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Search tasks",
+  "how": "press / and type: finds words in titles, notes, tags and projects, also in steps and done tasks; Escape empties the search",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Tags",
+  "how": "click a tag in the sidebar to see its tasks; right-click it to rename it everywhere or take it off all tasks",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Sort a list",
+  "how": "open a project, a tag or 'All open tasks' and use the sort button: own order, date, priority, name or newest",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Done",
+  "how": "click Done: finished tasks day by day; click a tick to open a task again",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Looking back",
+  "how": "click 'Looking back': tasks done per day as bars (4 or 12 weeks, or as a table), how many on time, by weekday and by project, all counted from your own tasks",
+  "status": "built"
+ },
+ {
+  "part": "Tasks",
+  "feature": "Print or save a list",
+  "how": "More, 'Print this list' or 'Save as Markdown...'; the saved checklist lies in Documents",
+  "status": "built"
+ }
+]

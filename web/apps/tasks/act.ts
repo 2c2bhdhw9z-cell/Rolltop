@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { store, os, newId, type Quick, type Rec, type RepeatRule } from '@rt/sdk';
 import { apply, complete, keyOf, move, remindAt, reopen, type Book, type Drop, type P, type Patch, type Project, type T, type Task } from './logic';
+import { clock, longDay } from './names';
 
 type Col = 'items' | 'projects';
 const cols = { items: store<Task>('tasks.items'), projects: store<Project>('tasks.projects') };
@@ -16,7 +17,7 @@ const SELF = new Set(['id', 'createdAt', 'updatedAt']);
 const diff = (from: any, to: any) => { const o: Record<string, any> = {}; for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) if (!SELF.has(k) && !same(from[k], to[k])) o[k] = to[k] ?? null; return o; };
 const ring = (id: string, before: T | null, after: T | null) => {
   const a = before ? remindAt(before) : null; const b = after ? remindAt(after) : null; if (a === b && (!b || before?.title === after?.title)) return; const key = `task-${id}`;
-  if (b && b > Date.now()) os.remindAt({ at: b, title: after!.title, body: after!.time ? `Due ${after!.due === keyOf(new Date(b)) ? '' : `${after!.due} `}at ${after!.time}` : 'Due that day', app: 'tasks', args: { id }, key }).catch((e) => os.fail(e, 'The reminder was not saved.')); else if (a) os.cancelReminder(key).catch(() => {});
+  if (b && b > Date.now()) os.remindAt({ at: b, title: after!.title, body: `Due ${[after!.due === keyOf(new Date(b)) ? (after!.time ? 'at' : 'today') : `on ${longDay(after!.due!)}${after!.time ? ' at' : ''}`, after!.time ? clock(after!.time) : ''].filter(Boolean).join(' ')}`, app: 'tasks', args: { id }, key }).catch((e) => os.fail(e, 'The reminder was not saved.')); else if (a) os.cancelReminder(key).catch(() => {});
 };
 async function write(list: Step['list'], back: boolean) {
   const jobs: Promise<any>[] = [];
