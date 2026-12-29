@@ -101,7 +101,23 @@ def run(d):
     p.wait_for_timeout(200); d.shot('notes-360'); over = w.locator('.nt-page').evaluate('e => e.scrollWidth - e.clientWidth'); ok('nothing sticks out at 360', over <= 1, over)
     w.get_by_role('button', name='Notes', exact=True).first.click(); p.wait_for_timeout(300); find('Compost'); p.wait_for_timeout(500); ok('list at 360', w.get_by_label('Name of the note').input_value() == 'Compost')
     ok('no errors in the console', not d.errors, d.errors)
-with desk(apps=['notes'], user='ana', width=1300, height=860) as d:
-    try: run(d)
+def more(d):
+    p = d.page; k = p.keyboard; w = d.open('notes'); w.get_by_text('Nothing written yet').wait_for(); ed = w.locator('.nt-sheet .cm-content'); name = w.get_by_label('Name of the note')
+    file = lambda path: d.api('GET', f'files/path?path={path}').get('node'); text = lambda path: d.context.request.get(f"{d.host.url}api/files/item/{file(path)['id']}/content").text() if file(path) else None
+    w.get_by_role('button', name='New note').last.click(); p.wait_for_timeout(500)
+    for i, ch in enumerate('A slow name'): k.type(ch); p.wait_for_timeout(1700 if i in (4, 7) else 300)
+    ok('a name typed slowly keeps focus and letters', name.input_value() == 'A slow name' and p.evaluate("document.activeElement.getAttribute('aria-label')") == 'Name of the note', name.input_value()); k.press('Escape'); p.wait_for_timeout(700); ok('Escape keeps the name', file('/Notes/A slow name.md') is not None and name.input_value() == 'A slow name')
+    k.type('## Part one', delay=15); k.press('Enter'); k.type('Text.', delay=15); k.press('Enter'); k.type('```js', delay=15); k.press('Enter'); k.type('const a = 1; // [[no link]] #notag', delay=10); k.press('Enter'); k.type('```', delay=15); k.press('Enter'); p.wait_for_timeout(1200); ok('code block', w.locator('.md-codehead').inner_text().startswith('js') and w.locator('.nt-page .md-link').count() == 0, w.locator('.nt-page').inner_text())
+    k.press('Control+Alt+n'); p.wait_for_timeout(700); k.type('A slow name', delay=30); k.press('Enter'); p.wait_for_timeout(700); ok('the same name twice is refused in words', w.get_by_text('Another note here already has this name.').is_visible()); name.click(); k.press('Control+a'); k.type('Second', delay=30); k.press('Enter'); p.wait_for_timeout(600)
+    k.type('[[A slow name#par', delay=50); p.wait_for_timeout(300); k.press('Enter'); p.wait_for_timeout(1100); ok('link to a heading', '[[A slow name#Part one]]' in (text('/Notes/Second.md') or ''), text('/Notes/Second.md')); k.press('Enter'); w.locator('.md-link').first.hover(); p.wait_for_timeout(700); ok('a card shows the linked note', w.locator('.nt-card').count() == 1); w.locator('.md-link').first.click(); p.wait_for_timeout(600); ok('the link goes there', name.input_value() == 'A slow name')
+    w.get_by_role('button', name='More for this note').click(); p.get_by_role('menuitem', name='Save as template').click(); p.wait_for_timeout(200); k.press('Control+a'); k.type('My form'); k.press('Enter'); ok('save as template', bool(p.wait_for_timeout(800) or file('/Notes/Templates/My form.md')))
+    w.get_by_role('button', name='More for this note').click(); p.get_by_role('menuitem', name='Move to Trash').click(); p.wait_for_timeout(700); one = name.input_value(); p.locator('.rt-toast').get_by_role('button', name='Undo').last.click(); p.wait_for_timeout(900); ok('throw away the open note and undo', one == 'Second' and name.input_value() == 'A slow name', (one, name.input_value()))
+    w.get_by_role('button', name='Today', exact=True).click(); p.wait_for_timeout(800); w.locator('.nt-daybar').get_by_role('button', name='Today').click(); p.locator('[data-day]').first.click(); p.wait_for_timeout(900); ok('another day from the calendar', w.locator('.nt-head h1').inner_text() != 'Today' and len(d.api('GET', 'files/list?in=/Notes/Days')['items']) == 2); d.shot('notes-dayview')
+    ed.click(); k.press('Control+End'); k.type('findable walrus', delay=20); p.wait_for_timeout(1300); k.press('Control+k'); p.locator('.rt-find input').fill('walrus'); p.wait_for_timeout(700); p.locator('.rt-find [role=option]', has_text='walrus').first.click(); p.wait_for_timeout(900); print('note   Find opens a note in:', p.locator('.rt-window').last.get_attribute('data-app'), p.locator('.rt-window').count())
+    ok('no errors in the console (2)', not d.errors, d.errors)
+for part in (run, more):
+  if only and part.__name__ not in only: continue
+  with desk(apps=['notes', 'files'], user='ana', width=1300, height=860) as d:
+    try: part(d)
     except Exception as e: d.shot('notes-stopped'); bad.append('stopped'); print('STOPPED', str(e)[:900])
 print('All right' if not bad else f'{len(bad)} wrong: {bad}'); sys.exit(1 if bad else 0)

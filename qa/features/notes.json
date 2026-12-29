@@ -1,0 +1,188 @@
+[
+ {
+  "part": "Notes",
+  "feature": "Write in Markdown that looks finished",
+  "how": "New note, give it a name, press Enter and type '# Plan', Enter, 'Some **bold** and *italic* and ==marked== words'. The heading is large, the words are styled, and the marks only show where the cursor is",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Format with buttons",
+  "how": "mark some words and click Bold, Italic, Strike through, Mark or Code above the text; choose Heading 1, List, Checklist or Quote in the list that says Text. The same button takes it off again",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Checklists you can tick",
+  "how": "type '- [ ] water the beans', click the box: it is ticked and the line struck through; the bar below counts '1 of 2 ticked'",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Lists that carry on",
+  "how": "type '- one', Enter, 'two', Enter, Tab, 'inner': Tab moves an item in, Shift+Tab out, Enter on an empty item ends the list",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Link notes with [[ ]]",
+  "how": "type [[ and part of a name, pick a note with the arrow keys and Enter; click the link to open that note",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Make a note from a link",
+  "how": "type [[An idea]] about something that does not exist yet, move on to the next line and click the dashed link: the note is made and opened, with Undo in the message",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Link to a heading",
+  "how": "type [[Name of a note# and choose one of its headings; the link opens the note at that place",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Look at a linked note without opening it",
+  "how": "rest the mouse on a link to a note: a card shows how it begins",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Linked from",
+  "how": "open a note that others link to: at its foot 'Linked from' lists every note with the line that mentions it; click the line to go to that place",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Named without a link",
+  "how": "write the name of a note in another note without brackets, open the named note, click 'Named without a link in 1 note', then 'Link it': the words become a link",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Rename and keep all links right",
+  "how": "change the name at the top of a note that others link to and press Enter: a message says how many links follow, and the other notes show the new name",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Search all notes",
+  "how": "type into 'Search notes' on the left: hits show the words marked in their line, a click opens the note with the words selected. \"exact words\", -without and #tag work too",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Find and replace in a note",
+  "how": "press Ctrl+F in the text, type a word, Enter goes to the next one; fill in 'Replace with' and click 'Replace all'",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Day notes",
+  "how": "click Today on the left: a note for today opens with a plan to fill in. Click the button with the calendar above the text to open or start another day; days with a note have a dot",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Tags",
+  "how": "type #garden in a note, then click Tags on the left: every tag with its count; click one, or the tag in the text, to list its notes",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Tables you type into",
+  "how": "type / at the start of a line, then 'table', Enter. Type in the cells, Tab goes on and adds a row at the end, right-click a cell for rows, columns, alignment and sorting",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Put things in with /",
+  "how": "type / on an empty line: headings, lists, table, code, picture, template, date and time; type to narrow it down, Enter puts it in",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Pictures in notes",
+  "how": "click Picture, 'From this computer' or 'From the cabinet', or paste or drop one into the text; drag the grip on its right edge to make it smaller",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Show one note inside another",
+  "how": "write ![[Name of a note]] on a line of its own and go to another line: that note's text appears there in a frame",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Code blocks with colours",
+  "how": "type ```js, Enter, some JavaScript, Enter, ```: the code is coloured and has a Copy button",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Map of links",
+  "how": "click Map: notes are pins, links are strings. Drag pins, drag the board, turn the wheel to zoom, choose 'Around this note', click a pin to open the note; the arrow keys and Enter work too",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Templates",
+  "how": "open the ... menu above the list, 'New note from a template', choose Meeting, 'New note', give a name: the form is filled in with today's date and the cursor waits in the first gap",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Your own templates",
+  "how": "in a note choose ... above the text, 'Save as template'; it is then first in the Templates window and can be edited there",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Folders for notes",
+  "how": "click Folders on the left, make a folder in the ... menu, and drag a note onto it; or right-click a note and use 'Move to'",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Pin a note",
+  "how": "click the pin above the text: the note moves to the top of the list and stays there after a reload",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Outline and facts",
+  "how": "click Details at the top right of the window: headings to jump to, links, tags, length, dates and what the note is tied to; 'Show earlier copies' brings an old version back",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Reading view",
+  "how": "press Ctrl+E or the book button: the note as a clean page without any marks; press it again to write",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Back and forward",
+  "how": "open three notes one after another, then use the arrows above the text or Alt+Left: every note comes back with its cursor and undo steps",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Export and print a note",
+  "how": "... above the text, Export, 'Web page (.html)' saves one file with the pictures inside; Markdown and plain text are there too, and Print opens the browser's print window",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "Bring in Markdown files",
+  "how": "... above the list, 'Bring in files' or 'Bring in a folder', or drop .md files on the window: they become notes, folders and pictures are kept",
+  "status": "built"
+ },
+ {
+  "part": "Notes",
+  "feature": "A name from the first line",
+  "how": "make a new note, skip the name, click into the text and write a line: after a moment the note is called like that line",
+  "status": "built"
+ }
+]
