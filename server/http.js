@@ -32,6 +32,7 @@ export class Router {
 }
 
 export async function readBody(req, limit) {
+  if (Number(req.headers['content-length']) > limit) fail(413, 'too_large', 'That is too large.');
   const chunks = []; let size = 0;
   for await (const c of req) {
     size += c.length;
@@ -43,7 +44,9 @@ export async function readBody(req, limit) {
 export async function readJson(req, limit = 6 * 1024 * 1024) {
   const buf = await readBody(req, limit);
   if (!buf.length) return {};
-  try { return JSON.parse(buf.toString('utf8')); } catch { fail(400, 'bad_json', 'The request was not valid JSON.'); }
+  let v; try { v = JSON.parse(buf.toString('utf8')); } catch { fail(400, 'bad_json', 'The request was not valid JSON.'); }
+  if (!v || typeof v !== 'object') fail(400, 'bad_json', 'The request must be a JSON object.');
+  return v;
 }
 export function parseCookies(header = '') {
   const out = {};

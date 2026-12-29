@@ -1,8 +1,11 @@
 import { createReadStream, statSync } from 'node:fs';
+import { pipeline } from 'node:stream';
 import { q, json } from '../db.js';
 import { fail, notFound } from '../http.js';
 import * as F from '../files.js';
 
+// When the browser stops listening (seeking in a film, closing a window) the file is closed too.
+const pour = (path, res, range) => pipeline(createReadStream(path, range), res, () => {});
 export function sendBlob(ctx, { hash, mime, name, download }) {
   const { req, res } = ctx; const path = F.blobFile(hash); let size; try { size = statSync(path).size; } catch { notFound('The content'); }
   const etag = `"${hash.slice(0, 32)}"`;
@@ -16,9 +19,9 @@ export function sendBlob(ctx, { hash, mime, name, download }) {
     let a = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])); let b = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
     if (a > b || a >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end(); return; }
     res.writeHead(206, { ...headers, 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
-    if (req.method === 'HEAD') res.end(); else createReadStream(path, { start: a, end: b }).pipe(res); return;
+    if (req.method === 'HEAD') res.end(); else pour(path, res, { start: a, end: b }); return;
   }
-  res.writeHead(200, { ...headers, 'Content-Length': size }); if (req.method === 'HEAD') res.end(); else createReadStream(path).pipe(res);
+  res.writeHead(200, { ...headers, 'Content-Length': size }); if (req.method === 'HEAD') res.end(); else pour(path, res);
 }
 
 export default function files(app) {

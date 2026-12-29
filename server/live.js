@@ -15,13 +15,14 @@ export const live = {
   onPresence(fn) { watchers.add(fn); },
   online: (userId) => [...sockets].some((c) => c.userId === userId),
   onlineIds: () => new Set([...sockets].map((c) => c.userId)),
-  dropSession(sessionId, reason) { for (const c of sockets) if (c.sessionId === sessionId) { try { c.ws.send(JSON.stringify({ type: reason })); } catch {} c.ws.close(4001, reason); } },
+  dropSession(sessionId, reason) { for (const c of sockets) if (c.sessionId === sessionId) { c.dropped = true; try { c.ws.send(JSON.stringify({ type: reason })); } catch {} c.ws.close(4001, reason); } },
 };
 
 export function attachLive(server) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
   server.on('upgrade', (req, socket, head) => {
-    const url = new URL(req.url, 'http://x');
+    let url; try { url = new URL(req.url, 'http://x'); } catch { socket.destroy(); return; }
+    socket.on('error', () => {});
     const s = url.pathname === '/api/live' && sameOrigin(req) ? sessionFromCookie(req) : null;
     if (!s || s.locked) { socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n'); socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, (ws) => {
@@ -31,6 +32,7 @@ export function attachLive(server) {
       if (first) watchers.forEach((f) => f(conn.userId, true));
       ws.on('pong', () => { conn.alive = true; });
       ws.on('message', (data) => {
+        if (conn.dropped) return; // locked or signed out: nothing more is taken from this page
         let m; try { m = JSON.parse(data.toString()); } catch { return; }
         try { handlers.get(m?.type)?.(conn, m); } catch (e) { console.error('live message failed', e); }
       });

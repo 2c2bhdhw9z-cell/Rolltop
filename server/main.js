@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
 import { readdirSync, existsSync, createReadStream, statSync } from 'node:fs';
-import { join, extname, dirname, normalize } from 'node:path';
+import { join, extname, dirname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pipeline } from 'node:stream';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { Router, HttpError, readJson, readBody } from './http.js';
@@ -28,7 +29,7 @@ const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-sr
 const packed = new Map();
 function serveStatic(req, res, path) {
   let file = normalize(join(DIST, path));
-  if (!file.startsWith(normalize(DIST))) { res.writeHead(404).end(); return; }
+  if (!file.startsWith(join(DIST, sep))) { res.writeHead(404).end(); return; }
   const isAsset = existsSync(file) && statSync(file).isFile();
   if (!isAsset) { if (extname(path)) { res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found'); return; } file = join(DIST, 'index.html'); }
   const ext = extname(file); const type = TYPES[ext] || 'application/octet-stream';
@@ -42,11 +43,11 @@ function serveStatic(req, res, path) {
     res.writeHead(200, { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding', 'Content-Length': hit.body.length }); res.end(req.method === 'HEAD' ? undefined : hit.body); return;
   }
   res.writeHead(200, { ...headers, 'Content-Length': statSync(file).size });
-  if (req.method === 'HEAD') res.end(); else createReadStream(file).pipe(res);
+  if (req.method === 'HEAD') res.end(); else pipeline(createReadStream(file), res, () => {});
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
+  let url; try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400).end(); return; }
   const send = (status, body) => { if (res.headersSent) { res.end(); return; } const t = JSON.stringify(body); res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(t); };
   try {
     if (!url.pathname.startsWith('/api/')) {
@@ -66,13 +67,17 @@ const server = createServer(async (req, res) => {
     if (out !== undefined) send(200, out);
   } catch (e) {
     if (e instanceof HttpError) return send(e.status, { error: e.code, message: e.message, ...e.extra });
+    if (e?.code === 'ERR_INVALID_ARG_TYPE') return send(400, { error: 'invalid', message: 'Something in the request has the wrong form.' });
     if (e?.code === 'ECONNRESET' || e?.code === 'ERR_STREAM_PREMATURE_CLOSE') return;
     console.error(req.method, url.pathname, e);
     send(500, { error: 'server', message: 'Something went wrong on the desk’s side. Try again.' });
   }
 });
 attachLive(server);
+server.requestTimeout = 3600000; // big uploads over slow lines
+server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is already used by another program.` : e); process.exit(1); });
 server.listen(PORT, HOST, () => console.log(`Rolltop is ready at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`));
 const stop = () => { server.close(); try { db.close(); } catch {} process.exit(0); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);
 process.on('unhandledRejection', (e) => console.error('unhandled', e));
+process.on('uncaughtException', (e) => console.error('uncaught', e)); // one bad request must not close everybody's desk

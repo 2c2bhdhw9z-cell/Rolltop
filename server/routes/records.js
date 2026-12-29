@@ -29,8 +29,9 @@ export default function records(app, { live }) {
     tell(ctx, c, items, []); return { items };
   });
   app.patch('/api/records/:collection/:id', async (ctx) => {
-    const c = col(ctx); const r = q('SELECT * FROM records WHERE user_id = ? AND collection = ? AND id = ?').get(ctx.user.id, c, ctx.params.id); if (!r) notFound('That entry');
-    const next = { ...json(r.data, {}), ...(await ctx.json()), id: r.id, createdAt: r.created_at }; for (const k of Object.keys(next)) if (next[k] === null) delete next[k];
+    // Read the request first: between reading the record and writing it there must be no waiting, or a second change gets lost.
+    const c = col(ctx); const b = await ctx.json(); const r = q('SELECT * FROM records WHERE user_id = ? AND collection = ? AND id = ?').get(ctx.user.id, c, ctx.params.id); if (!r) notFound('That entry');
+    const next = { ...json(r.data, {}), ...b, id: r.id, createdAt: r.created_at }; for (const k of Object.keys(next)) if (next[k] === null) delete next[k];
     const item = putRecord(ctx.user.id, c, next); tell(ctx, c, [item], []); return { item };
   });
   app.post('/api/records/:collection/remove', async (ctx) => {

@@ -1,10 +1,10 @@
 // The file cabinet: one tree per user, contents stored once by their hash, earlier versions kept.
 import { createHash, randomBytes } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, renameSync, readFileSync, unlinkSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, renameSync, readFileSync, unlinkSync, writeFileSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
-import { DATA_DIR, q, uid, now, tx, json } from './db.js';
+import { DATA_DIR, db, q, uid, now, tx, json } from './db.js';
 import { fail, notFound } from './http.js';
 import { live } from './live.js';
 
@@ -16,7 +16,7 @@ export const mimeFor = (name) => MIME[extname(name).slice(1).toLowerCase()] || '
 export const isText = (mime) => /^text\/|json|xml|javascript|rtf/.test(mime || '');
 
 const blobPath = (hash) => join(DATA_DIR, 'blobs', hash.slice(0, 2), hash);
-function placeBlob(tmp, hash) { const p = blobPath(hash); if (existsSync(p)) { unlinkSync(tmp); return; } mkdirSync(join(DATA_DIR, 'blobs', hash.slice(0, 2)), { recursive: true }); renameSync(tmp, p); }
+function placeBlob(tmp, hash) { const p = blobPath(hash); if (existsSync(p)) { unlinkSync(tmp); try { utimesSync(p, new Date(), new Date()); } catch {} return; } mkdirSync(join(DATA_DIR, 'blobs', hash.slice(0, 2)), { recursive: true }); renameSync(tmp, p); }
 export function saveBuffer(buf) { const hash = createHash('sha256').update(buf).digest('hex'); const tmp = join(DATA_DIR, 'tmp', randomBytes(8).toString('hex')); writeFileSync(tmp, buf); placeBlob(tmp, hash); return { hash, size: buf.length }; }
 export async function saveStream(stream, limit = MAX_FILE) {
   const h = createHash('sha256'); let size = 0; const tmp = join(DATA_DIR, 'tmp', randomBytes(8).toString('hex'));
@@ -75,20 +75,23 @@ export function changed(userId, verb, n, from, extra = {}) {
   for (const fn of listeners) { try { fn({ userId, verb, node, ...extra }); } catch (e) { console.error('file listener', e); } }
 }
 const textIn = (v, out = [], d = 0) => { if (typeof v === 'string') { if (v.length < 20000 && !v.startsWith('data:')) out.push(v.replace(/<[^>]+>/g, ' ')); } else if (v && typeof v === 'object' && d < 12) for (const x of Object.values(v)) textIn(x, out, d + 1); return out; };
+// The row in the full text table has the rowid of its node, so taking it out does not read the whole table.
+const unindex = (id) => q('DELETE FROM files_fts WHERE rowid = (SELECT rowid FROM nodes WHERE id = ?)').run(id);
 export function index(n) {
-  q('DELETE FROM files_fts WHERE node_id = ?').run(n.id);
+  unindex(n.id);
   if (n.trashed_at || !n.parent_id) return;
   let body = '';
   if (n.kind === 'file' && n.blob && isText(n.mime) && n.size < 3e6) { try { const t = readBlob(n.blob).toString('utf8'); body = n.mime.includes('json') ? textIn(json(t, '')).join('\n').slice(0, 400000) : t.slice(0, 400000); } catch {} }
-  q('INSERT INTO files_fts (node_id, user_id, name, body) VALUES (?,?,?,?)').run(n.id, n.user_id, `${n.name} ${json(n.tags, []).join(' ')}`, body);
+  q('INSERT INTO files_fts (rowid, node_id, user_id, name, body) VALUES ((SELECT rowid FROM nodes WHERE id = ?),?,?,?,?)').run(n.id, n.id, n.user_id, `${n.name} ${json(n.tags, []).join(' ')}`, body);
 }
 const touch = (id) => q('UPDATE nodes SET modified_at = ? WHERE id = ?').run(now(), id);
 
-export function mkdir(userId, parentId, name, from) {
+export const children = (userId, id) => q('SELECT * FROM nodes WHERE user_id = ? AND parent_id = ? AND trashed_at IS NULL ORDER BY name COLLATE NOCASE').all(userId, id);
+export function mkdir(userId, parentId, name, from, quiet) {
   const p = need(userId, parentId, 'folder'); if (p.trashed_at) fail(400, 'in_trash', 'That folder is in the Trash.'); name = cleanName(name);
   if (taken(userId, p.id, name)) fail(409, 'exists', `There is already something called “${name}” here.`);
   const id = uid(); q("INSERT INTO nodes (id, user_id, parent_id, name, kind, created_at, modified_at) VALUES (?,?,?,?,'folder',?,?)").run(id, userId, p.id, name, now(), now());
-  const n = row(userId, id); index(n); changed(userId, 'created', n, from); return n;
+  const n = row(userId, id); index(n); if (!quiet) changed(userId, 'created', n, from); return n;
 }
 export function ensure(userId, path, from) {
   let n = rootOf(userId);
@@ -118,8 +121,9 @@ export function write(userId, id, blob, { rev, from, keep } = {}) {
   if (n.blob === blob.hash) return n;
   return tx(() => {
     // Keep the old content as an earlier copy, unless it only existed for a few seconds of typing.
-    const lived = now() - n.modified_at;
-    if (n.size > 0 && (keep || lived > 30000 || blob.size < n.size * 0.7)) {
+    // Somebody who types for an hour saves every second: then one copy every three minutes is kept.
+    const lived = now() - n.modified_at; const lastKept = q('SELECT MAX(saved_at) at FROM versions WHERE node_id = ?').get(n.id).at ?? n.created_at;
+    if (n.size > 0 && (keep || lived > 30000 || now() - lastKept > 180000 || blob.size < n.size * 0.7)) {
       q('INSERT OR REPLACE INTO versions (node_id, rev, blob, size, mime, saved_at) VALUES (?,?,?,?,?,?)').run(n.id, n.rev, n.blob, n.size, n.mime, n.modified_at);
       const c = q('SELECT COUNT(*) c FROM versions WHERE node_id = ?').get(n.id).c;
       if (c > MAX_VERSIONS) q('DELETE FROM versions WHERE node_id = ? AND rev IN (SELECT rev FROM versions WHERE node_id = ? ORDER BY rev LIMIT ?)').run(n.id, n.id, c - MAX_VERSIONS);
@@ -150,7 +154,7 @@ export function update(userId, id, b, from) {
   const m = row(userId, n.id); changed(userId, verb, m, from, { oldPath: old, oldParentId: n.parent_id }); return m;
 }
 export function copy(userId, id, parentId, from, name) {
-  const n = need(userId, id); const p = need(userId, parentId || n.parent_id, 'folder');
+  const n = need(userId, id); if (n.trashed_at) fail(400, 'in_trash', 'Restore it first.'); const p = need(userId, parentId || n.parent_id, 'folder'); if (p.trashed_at) fail(400, 'in_trash', 'That folder is in the Trash.');
   if (n.kind === 'folder' && inside(userId, n.id, p.id)) fail(400, 'loop', 'A folder cannot be copied into itself.');
   return tx(() => {
     const go = (src, pid, nm) => {
@@ -168,15 +172,17 @@ export const below = (userId, id) => q('WITH RECURSIVE t(id) AS (SELECT id FROM 
 export function trash(userId, id, from) {
   const n = need(userId, id); if (!n.parent_id) fail(400, 'root', 'The cabinet itself cannot be thrown away.'); if (n.trashed_at) return n;
   const p = pathOf(n); const t = now();
-  tx(() => { for (const k of below(userId, n.id)) if (!k.trashed_at) { q('UPDATE nodes SET trashed_at = ?, trash_root = ? WHERE id = ?').run(t, k.id === n.id ? 1 : 0, k.id); q('DELETE FROM files_fts WHERE node_id = ?').run(k.id); } q('UPDATE nodes SET trash_path = ? WHERE id = ?').run(p, n.id); });
+  tx(() => { for (const k of below(userId, n.id)) if (!k.trashed_at) { q('UPDATE nodes SET trashed_at = ?, trash_root = ? WHERE id = ?').run(t, k.id === n.id ? 1 : 0, k.id); unindex(k.id); } q('UPDATE nodes SET trash_path = ? WHERE id = ?').run(p, n.id); });
   const m = row(userId, n.id); changed(userId, 'trashed', m, from); return m;
 }
 export function restore(userId, id, from) {
   const n = need(userId, id); if (!n.trashed_at) return n;
   tx(() => {
-    let p = row(userId, n.parent_id); if (!p || p.trashed_at) p = ensure(userId, String(n.trash_path || '/').split('/').slice(0, -1).join('/'), from);
+    let p = row(userId, n.parent_id);
+    // The old folder is gone: make it again, or use the cabinet itself when something else has its name now.
+    if (!p || p.trashed_at) { try { p = ensure(userId, String(n.trash_path || '/').split('/').slice(0, -1).join('/'), from); } catch { p = rootOf(userId); } }
     const name = freeName(userId, p.id, n.name, n.id); const t = n.trashed_at;
-    for (const k of below(userId, n.id)) if (k.trashed_at === t) q('UPDATE nodes SET trashed_at = NULL, trash_root = 0, trash_path = NULL WHERE id = ?').run(k.id);
+    for (const k of below(userId, n.id)) if (k.id !== n.id && k.trashed_at === t) q('UPDATE nodes SET trashed_at = NULL, trash_root = 0, trash_path = NULL WHERE id = ?').run(k.id);
     q('UPDATE nodes SET parent_id = ?, name = ?, trashed_at = NULL, trash_root = 0, trash_path = NULL WHERE id = ?').run(p.id, name, n.id);
     for (const k of below(userId, n.id)) index(k);
   });
@@ -185,16 +191,24 @@ export function restore(userId, id, from) {
 export function destroy(userId, id, from) {
   const n = need(userId, id); if (!n.parent_id) fail(400, 'root', 'The cabinet itself cannot be removed.');
   const v = view(n);
-  tx(() => { for (const k of below(userId, n.id)) { q('DELETE FROM files_fts WHERE node_id = ?').run(k.id); q('DELETE FROM nodes WHERE id = ?').run(k.id); } });
+  tx(() => {
+    // Something inside that was thrown away on its own is its own line in the Trash: it stays there.
+    for (const k of below(userId, n.id)) if (k.id !== n.id && k.trash_root) q("UPDATE nodes SET parent_id = 'gone' WHERE id = ?").run(k.id);
+    for (const k of below(userId, n.id)) { unindex(k.id); q('DELETE FROM nodes WHERE id = ?').run(k.id); }
+  });
   live.send(userId, { type: 'files', verb: 'destroyed', node: v }, from); for (const fn of listeners) { try { fn({ userId, verb: 'destroyed', node: v }); } catch {} }
 }
 /** Remove contents nobody points to any more. */
 export function sweep() {
   const used = new Set(q('SELECT DISTINCT blob FROM nodes WHERE blob IS NOT NULL UNION SELECT DISTINCT blob FROM versions').all().map((r) => r.blob)); let n = 0;
-  for (const d of readdirSync(join(DATA_DIR, 'blobs'))) for (const f of readdirSync(join(DATA_DIR, 'blobs', d))) { const p = join(DATA_DIR, 'blobs', d, f); if (!used.has(f) && !extraBlobs.some((has) => has(f)) && now() - statSync(p).mtimeMs > 3600000) { unlinkSync(p); n++; } }
+  for (const d of readdirSync(join(DATA_DIR, 'blobs')).filter((x) => /^[0-9a-f]{2}$/.test(x))) for (const f of readdirSync(join(DATA_DIR, 'blobs', d))) { const p = join(DATA_DIR, 'blobs', d, f); if (!used.has(f) && !extraBlobs.some((has) => has(f)) && now() - statSync(p).mtimeMs > 3600000) { unlinkSync(p); n++; } }
+  for (const f of readdirSync(join(DATA_DIR, 'tmp'))) { const p = join(DATA_DIR, 'tmp', f); if (now() - statSync(p).mtimeMs > 24 * 3600000) unlinkSync(p); } // uploads that broke off
   return n;
 }
 const extraBlobs = [];
 /** Routes that keep blobs outside the cabinet (letters, chat) register fn(hash) => boolean here. */
 export const keepBlobs = (fn) => extraBlobs.push(fn);
-setTimeout(sweep, 60000).unref(); setInterval(sweep, 6 * 3600000).unref();
+const tidy = () => { try { sweep(); } catch (e) { console.error('sweep', e); } };
+setTimeout(tidy, 60000).unref(); setInterval(tidy, 6 * 3600000).unref();
+// The full text table is keyed by the rowid of the node since version 1: build it again once for older data.
+if (q('PRAGMA user_version').get().user_version < 1) tx(() => { db.exec('DELETE FROM files_fts'); for (const n of q('SELECT * FROM nodes WHERE trashed_at IS NULL').all()) index(n); db.exec('PRAGMA user_version = 1'); });

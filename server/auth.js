@@ -1,7 +1,8 @@
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
-import { q, uid, now, tx } from './db.js';
+import { q, uid, now, tx, json } from './db.js';
 import { fail, parseCookies, str } from './http.js';
+import { live } from './live.js';
 
 const derive = promisify(scrypt);
 export const PORT = Number(process.env.PORT || 8080);
@@ -46,6 +47,7 @@ export const userById = (id) => q('SELECT * FROM users WHERE id = ?').get(id);
 // Wrong passwords: after 8 in a row for one name, wait a little longer each time.
 const tries = new Map();
 const guard = (key) => { const t = tries.get(key); if (t && t.until > now()) fail(429, 'slow_down', `Too many wrong passwords. Try again in ${Math.ceil((t.until - now()) / 1000)} seconds.`); };
+// Every try is counted before the password is checked, so that many tries at the same moment do not slip through.
 const wrong = (key) => { const t = tries.get(key) || { n: 0, until: 0 }; t.n++; if (t.n >= 8) t.until = now() + Math.min(300, 10 * 2 ** (t.n - 8)) * 1000; tries.set(key, t); };
 setInterval(() => { for (const [k, t] of tries) if (t.until < now() - 600000) tries.delete(k); }, 600000).unref();
 
@@ -71,16 +73,19 @@ export async function createUser({ username, password, displayName }) {
   return row;
 }
 function startSession(ctx, user) {
+  // Signing in on top of an open session ends that one, in every tab that still shows it.
+  if (ctx.session) { q('DELETE FROM sessions WHERE id = ?').run(ctx.session.id); live.dropSession(ctx.session.id, 'signed-out'); }
   const token = randomBytes(32).toString('base64url');
   q('INSERT INTO sessions (id, token, user_id, created_at, seen_at, agent) VALUES (?,?,?,?,?,?)').run(uid(), hashToken(token), user.id, now(), now(), String(ctx.req.headers['user-agent'] || '').slice(0, 300));
   setCookie(ctx, token, MAX_AGE);
 }
 
-export default function auth(app, { live }) {
+export default function auth(app) {
   const open = { open: true };
   app.get('/api/me', (ctx) => {
     if (!ctx.session) return { user: null, demo: !!q("SELECT 1 FROM users WHERE username = 'demo'").get() };
-    return { user: publicUser(ctx.user), locked: !!ctx.session.locked };
+    const look = Object.fromEntries(q("SELECT key, value FROM settings WHERE user_id = ? AND key IN ('desk.light','desk.accent','desk.finish','desk.scale','desk.motion')").all(ctx.user.id).map((r) => [r.key.slice(5), json(r.value, null)]));
+    return { user: publicUser(ctx.user), locked: !!ctx.session.locked, look };
   }, { open: true, locked: true });
   app.post('/api/auth/register', async (ctx) => {
     const b = await ctx.json();
@@ -92,10 +97,10 @@ export default function auth(app, { live }) {
   app.post('/api/auth/login', async (ctx) => {
     const b = await ctx.json();
     const name = str(b.username, 'The username', { max: 60 }).trim();
-    const key = `in:${name.toLowerCase()}`; guard(key);
+    const key = `in:${name.toLowerCase()}`; guard(key); wrong(key);
     const u = q('SELECT * FROM users WHERE username = ?').get(name);
     const ok = await checkPassword(b.password, u?.pass || 's1$AAAA$AAAA');
-    if (!u || !ok) { wrong(key); fail(401, 'wrong', 'Wrong username or password.'); }
+    if (!u || !ok || userById(u.id)?.pass !== u.pass) { fail(401, 'wrong', 'Wrong username or password.'); }
     tries.delete(key);
     startSession(ctx, u);
     return { user: publicUser(u) };
@@ -109,14 +114,14 @@ export default function auth(app, { live }) {
     live.dropSession(ctx.session.id, 'locked'); return { ok: true };
   }, { locked: true });
   app.post('/api/auth/unlock', async (ctx) => {
-    const b = await ctx.json(); const key = `un:${ctx.session.id}`; guard(key);
-    if (!(await checkPassword(b.password, ctx.user.pass))) { wrong(key); fail(401, 'wrong', 'Wrong password. The lid stays down.'); }
+    const b = await ctx.json(); const key = `un:${ctx.session.id}`; guard(key); wrong(key);
+    if (!(await checkPassword(b.password, ctx.user.pass))) { fail(401, 'wrong', 'Wrong password. The lid stays down.'); }
     tries.delete(key); q('UPDATE sessions SET locked = 0 WHERE id = ?').run(ctx.session.id); return { ok: true };
   }, { locked: true });
   app.post('/api/auth/password', async (ctx) => {
-    const b = await ctx.json(); const key = `pw:${ctx.user.id}`; guard(key);
-    if (!(await checkPassword(b.current, ctx.user.pass))) { wrong(key); fail(401, 'wrong', 'The current password is not right.'); }
-    str(b.next, 'The new password', { max: 200 }); if (b.next.length < 6) fail(400, 'weak_password', 'Use at least 6 characters for the password.');
+    const b = await ctx.json(); const key = `pw:${ctx.user.id}`; guard(key); wrong(key);
+    if (!(await checkPassword(b.current, ctx.user.pass))) { fail(401, 'wrong', 'The current password is not right.'); }
+    tries.delete(key); str(b.next, 'The new password', { max: 200 }); if (b.next.length < 6) fail(400, 'weak_password', 'Use at least 6 characters for the password.');
     q('UPDATE users SET pass = ? WHERE id = ?').run(await hashPassword(b.next), ctx.user.id);
     for (const s of q('SELECT id FROM sessions WHERE user_id = ? AND id <> ?').all(ctx.user.id, ctx.session.id)) { q('DELETE FROM sessions WHERE id = ?').run(s.id); live.dropSession(s.id, 'signed-out'); }
     return { ok: true };
