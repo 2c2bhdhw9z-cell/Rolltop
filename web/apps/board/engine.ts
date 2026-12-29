@@ -109,6 +109,8 @@ export class Engine {
   private raf = 0;
   private g: Gesture | null = null;
   private guides: Guide[] = [];
+  /** Something is being dragged. */
+  get busy() { return !!this.g && this.g.k !== 'pan' && this.g.k !== 'pinch' && !(this.g.k === 'move' && !this.g.live); }
   private hover: string | null = null;
   private pointers = new Map<number, Pt>();
   private space = false;
