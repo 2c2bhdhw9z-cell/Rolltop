@@ -6,12 +6,12 @@
 
 /* the paper: a roll that comes out of the machine, torn off at the top */
 .app-calculator .tape-scroll { position: relative; overflow: auto; min-height: 0; padding: var(--s-4) var(--s-4) var(--s-6); cursor: text; }
-.app-calculator .tape-paper { --cut: 6px; min-height: calc(100% - 4px); max-width: 640px; margin: 0 auto; padding: calc(var(--cut) + var(--s-4)) var(--s-4) var(--s-8) 0; background: var(--field); filter: drop-shadow(1px 2px 3px rgb(var(--shade) / .2)); clip-path: none; -webkit-mask: linear-gradient(#000 0 0) 0 var(--cut) / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / calc(var(--cut) * 2) var(--cut) repeat-x; mask: linear-gradient(#000 0 0) 0 var(--cut) / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / calc(var(--cut) * 2) var(--cut) repeat-x; }
+.app-calculator .tape-paper { --cut: 6px; min-height: calc(100% - 4px); max-width: 640px; margin: 0 auto; padding: calc(var(--cut) + var(--s-4)) var(--s-2) var(--s-8) 0; background: var(--field); filter: drop-shadow(1px 2px 3px rgb(var(--shade) / .2)); clip-path: none; -webkit-mask: linear-gradient(#000 0 0) 0 var(--cut) / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / calc(var(--cut) * 2) var(--cut) repeat-x; mask: linear-gradient(#000 0 0) 0 var(--cut) / 100% 100% no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / calc(var(--cut) * 2) var(--cut) repeat-x; }
 .app-calculator .tape-paper ol { list-style: none; margin: 0; outline: none; }
 .app-calculator .tape-line { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: var(--s-2); align-items: baseline; font-size: var(--t-16); font-variant-numeric: tabular-nums; border-radius: var(--r-paper); }
 .app-calculator .tape-line.is-active { background: var(--accent-soft); }
 .app-calculator .tape-line.is-selected { background: var(--brass-soft); }
-.app-calculator .tape-no { align-self: stretch; min-height: 32px; padding-top: 6px; text-align: right; font-size: var(--t-12); color: var(--ink-2); line-height: 23px; border-radius: 0; }
+.app-calculator .tape-no { align-self: stretch; min-height: 32px; padding-top: 5px; display: flex; justify-content: flex-end; font-size: var(--t-12); color: var(--ink-2); line-height: 24px; border-radius: 0; }
 .app-calculator .tape-no:hover { color: var(--ink); background: var(--paper-3); }
 .app-calculator .tape-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 4px 0; }
 .app-calculator .tape-from { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 5px; border-radius: 3px; background: var(--paper-2); color: var(--ink-2); font-size: var(--t-13); }

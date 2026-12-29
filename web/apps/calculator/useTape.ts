@@ -5,7 +5,7 @@ import { fromText, toText } from './engine/tape.ts';
 
 export interface Spot { line: number; caret: number }
 interface Step { lines: string[]; at: Spot }
-const tapeName = () => `Tape ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.tape`;
+const tapeName = () => `Tape ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.tape`;
 
 export function useTape({ win, args }: AppProps) {
   const [fileId, setFile] = useState<string | null>(() => args.fileId || (args.new ? null : win.state.fileId || getSetting<string | null>('calculator.last', null)));

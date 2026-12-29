@@ -1,0 +1,164 @@
+[
+ {
+  "part": "Calculator",
+  "feature": "Paper tape",
+  "how": "Type 850, press Enter, type + 240.50, press Enter: each line stays with its result at the right, and the second line shows the 850 it goes on from",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "The rest follows a change",
+  "how": "Type 850, then #1 * 12 on the next line; click into line 1 and change the number: line 2 changes at once",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Drag a number to change it",
+  "how": "Click into another line, then press on a number in the tape and drag it sideways; the number and all results that use it change",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Names for results",
+  "how": "Type rent = 850 and food = 240 on two lines, then rent + food on a third; the result is 1,090",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Use a result with a click",
+  "how": "While you write on a new line, click the result of an earlier line; #1 (its line number) or its name is put in. Insert a line above it (right-click, Insert line above): the number in your line follows",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Totals",
+  "how": "Type 10, 20, 30 on three lines, then total; it adds the lines up to the next empty line. average, count and subtotal work too",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Percent the way people mean it",
+  "how": "Type 200 + 10% (220), 20% off 80 (64), 50 as % of 200 (25%), change from 80 to 100 (25%), 119 without 19% (100)",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Units in words",
+  "how": "Type 3 ft in cm (91.44 cm), 20 C in F (68 °F), 60 km/h * 30 min (30 km), 170 cm in ft and in",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Days and times in words",
+  "how": "Type days until 24 Dec, today + 3 weeks, 17:15 - 9:00 (8 h 15 min), working days between 1 Dec 2026 and 24 Dec 2026 (17 days)",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Money with your own rate",
+  "how": "Type 1 EUR = 1.10 USD on a line and 20 EUR in USD on the next; it says $22.00. Without the first line it asks for a rate instead of inventing one",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Exact numbers",
+  "how": "Type 0.1 + 0.2 (0.3), 1/3 * 3 (1), 2^64 (all 20 digits), 0.375 as fraction (3/8)",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Scientific functions",
+  "how": "Press Maths, then sin, type 30 and press Enter: 0.5. Switch Degrees to Radians and the result changes. sqrt, log, ncr(49, 6), 5! and factors(360) work too",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Keys",
+  "how": "Use only the mouse: 7, ×, 8, = on the keys at the right; the line and its result 56 appear on the tape",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Unit converter",
+  "how": "Press Units, choose Weight, type an amount and choose From and To; press Put on the tape and it becomes a line",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Day counter",
+  "how": "Press Days, choose “How long between two days”, pick both days and count in Working days; press Put on the tape",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Select lines",
+  "how": "Click the line number of one line and Shift-click another; a bar shows their sum and average and offers Copy and Delete",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Undo on the tape",
+  "how": "Delete a line (right-click, Delete line), press Ctrl+Z and it is back; Ctrl+Shift+Z takes it away again",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Tapes are files",
+  "how": "Press the name of the tape above the paper: New tape, Rename, Move to Trash and a list of your tapes. They are in the folder Tapes in Files and stay after a reload",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Print the tape",
+  "how": "Press Print the tape (Ctrl+P); the browser's print window shows name, date, lines and results",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "How numbers look",
+  "how": "Press the sliders button at the top right and choose Always 2 decimals or 1.234,5; all results follow",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Graphs",
+  "how": "Press Graph, type x^2 - 4, press Enter and type sin x; both curves are drawn in their own colour. Drag to move, turn the wheel to zoom",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Roots, high and low points, crossings",
+  "how": "With x^2 - 4 drawn, the list Points in view shows roots at −2 and 2 and the low point at 0, −4; click one to mark it on the curve",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Follow a curve",
+  "how": "Move the mouse along a curve, or click the graph and press the arrow keys; x, y and the slope are shown",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Values you can slide",
+  "how": "Type a sin(b x) in Graph; sliders for a and b appear and bend the curve while you drag them",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Area under a curve",
+  "how": "In Graph hold Shift and drag from left to right; the area is shaded and its value shown",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Table and picture of a graph",
+  "how": "In Graph press Table for a table of values; press Save as a picture and a PNG lies in Pictures",
+  "status": "built"
+ },
+ {
+  "part": "Calculator",
+  "feature": "Bits",
+  "how": "Press Bits, type ff in Hexadecimal; decimal, octal and binary follow. Click single bits, choose 8 to 64 bits, Signed, Not, Shift and Rotate",
+  "status": "built"
+ }
+]
