@@ -13,7 +13,7 @@
     "build": "node tools/build.mjs",
     "check": "node tools/check.mjs",
     "features": "node tools/features.mjs",
-    "test": "node --test tests/server/*.test.mjs"
+    "test": "node --test tests/server/*.test.mjs tests/unit/*.test.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
