@@ -5,7 +5,7 @@ import {
 import { createPortal } from 'react-dom';
 import { IconButton } from './Button';
 import { inLayer, useLayer, usePlace, type Align, type Side } from './layers';
-import { contain, cx, focusables, trapTab, useLatest } from './util';
+import { contain, cx, focusables, keepKeys, trapTab, useLatest } from './util';
 
 export interface PopoverProps {
   /** A Button or IconButton, or any element that takes onClick. */
@@ -78,7 +78,7 @@ function PopoverPanel({ panel, id, getAnchor, side, align, width, keepFocus, lab
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !e.defaultPrevented && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); onEscape(); return; }
     if (panel.current && !e.defaultPrevented) trapTab(e, panel.current);
-    contain(e);
+    keepKeys(e);
   };
   return createPortal(
     <div
@@ -157,7 +157,7 @@ function DialogPanel({ onClose, title, children, actions, width = 420, onSubmit,
     if (e.key === 'Escape' && !e.defaultPrevented && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); onClose(); return; }
     if (e.key === 'Enter' && onSubmit && !e.defaultPrevented && !e.nativeEvent.isComposing && e.target instanceof HTMLInputElement) { e.preventDefault(); onSubmit(); }
     if (panel.current && !e.defaultPrevented) trapTab(e, panel.current);
-    contain(e);
+    keepKeys(e);
   };
   return (
     <div

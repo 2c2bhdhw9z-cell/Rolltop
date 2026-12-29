@@ -73,6 +73,7 @@ export function Split({ side, main, sideWidth = 220, collapseBelow = 560, sideLa
   const [width, setWidth] = useState<number | null>(null);
   const open = sideOpen ?? own;
   const before = useRef<HTMLElement | null>(null);
+  const giveBack = useRef(false);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -86,7 +87,7 @@ export function Split({ side, main, sideWidth = 220, collapseBelow = 560, sideLa
 
   const setOpen = useCallback((v: boolean) => {
     if (v) before.current = document.activeElement as HTMLElement | null;
-    else if (sideRef.current?.contains(document.activeElement)) (before.current?.isConnected ? before.current : ref.current?.querySelector<HTMLElement>('.rk-split-open'))?.focus({ preventScroll: true });
+    else giveBack.current = !!sideRef.current?.contains(document.activeElement);
     setOwn(v);
     onSideOpen?.(v);
   }, [onSideOpen]);
@@ -104,6 +105,11 @@ export function Split({ side, main, sideWidth = 220, collapseBelow = 560, sideLa
   const wasOver = useRef(over);
   useLayoutEffect(() => {
     if (over && !wasOver.current && before.current && ref.current?.contains(before.current)) (sideRef.current && focusables(sideRef.current)[0])?.focus({ preventScroll: true });
+    // Only now: while the slide-over is open the main part cannot take the focus.
+    if (!over && wasOver.current && giveBack.current) {
+      giveBack.current = false;
+      (before.current?.isConnected ? before.current : ref.current?.querySelector<HTMLElement>('.rk-split-open'))?.focus({ preventScroll: true });
+    }
     wasOver.current = over;
   }, [over]);
 

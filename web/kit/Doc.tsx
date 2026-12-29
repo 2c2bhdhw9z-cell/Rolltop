@@ -39,7 +39,7 @@ export function SaveState({ doc, className }: { doc: Pick<UseDocument<any>, 'sta
 
 /* ---- ties ---- */
 
-const refIcon = (r: Pick<Ref, 'type' | 'title' | 'app'>) => (r.type === 'file' ? fileIcon({ name: r.title }) : r.type === 'folder' ? 'folder' : os.apps().find((a) => a.id === r.app)?.icon ?? 'link');
+const refIcon = (r: Ref) => (r.type === 'file' && r.args?.folderId && !r.args.selectId ? 'folder' : r.type === 'file' ? fileIcon({ name: r.title }) : r.type === 'folder' ? 'folder' : os.apps().find((a) => a.id === r.app)?.icon ?? 'link');
 const openRef = async (r: Ref) => {
   try {
     if (r.type === 'file') os.openFile(await files.get(r.id));

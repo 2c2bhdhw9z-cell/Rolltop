@@ -109,3 +109,11 @@ export function trapTab(e: { key: string; shiftKey: boolean; preventDefault(): v
 export function contain(e: { isPropagationStopped(): boolean }) {
   e.isPropagationStopped = () => true;
 }
+
+/** Keys pressed inside a dialog or popover are not meant for the app behind it. The desk's own (find, lock, drawers) still work. */
+export function keepKeys(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean; nativeEvent: Event; isPropagationStopped(): boolean }) {
+  contain(e);
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if ((mod && k === 'k') || (mod && e.shiftKey && k === 'l') || (e.altKey && /^[1-9]$/.test(k)) || (mod && e.altKey)) return;
+  e.nativeEvent.stopPropagation();
+}
