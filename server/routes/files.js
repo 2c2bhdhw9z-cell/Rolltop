@@ -82,6 +82,7 @@ export default function files(app) {
   app.post('/api/files/item/:id/trash', (ctx) => ({ node: F.view(F.trash(me(ctx), ctx.params.id, ctx.client)) }));
   app.post('/api/files/item/:id/restore', (ctx) => ({ node: F.view(F.restore(me(ctx), ctx.params.id, ctx.client)) }));
   app.get('/api/files/item/:id/content', (ctx) => { const n = F.need(me(ctx), ctx.params.id, 'file'); sendBlob(ctx, { hash: n.blob, mime: n.mime, name: n.name, download: ctx.query.has('download') }); });
+  app.get('/api/files/item/:id/weight', (ctx) => { const n = F.need(me(ctx), ctx.params.id); const all = F.below(me(ctx), n.id).filter((k) => k.id !== n.id && (n.trashed_at || !k.trashed_at)); const f = all.filter((k) => k.kind === 'file'); return { files: f.length, folders: all.length - f.length, bytes: f.reduce((a, k) => a + k.size, 0) }; });
   app.get('/api/files/item/:id/entries', (ctx) => {
     const n = F.need(me(ctx), ctx.params.id, 'file'); let fd; try { fd = openSync(F.blobFile(n.blob), 'r'); } catch { notFound('The content'); }
     try { return { entries: readDirectory(fd, n.size).entries.filter((e) => !e.name.startsWith('__MACOSX/')).map((e) => ({ name: e.name.replace(/\\/g, '/'), size: e.size, folder: /[\\/]$/.test(e.name) })) }; } finally { closeSync(fd); }

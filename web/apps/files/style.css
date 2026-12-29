@@ -1,0 +1,212 @@
+/* Files: calm paper, coloured only by what kind of thing something is. */
+.app-files { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.app-files > .rk-split { flex: 1; min-height: 0; }
+.app-files .fi-main { height: 100%; min-width: 0; display: flex; flex-direction: column; background: var(--paper); }
+.app-files .fi-grow { flex: 1; }
+.app-files .fi-hint { margin: 12px; color: var(--ink-2); font-size: var(--t-13); }
+
+/* bars */
+.app-files .fi-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--paper-2); }
+.app-files .fi-bar.is-second { gap: 6px; padding-top: 0; border-bottom: 1px solid var(--line); min-height: 40px; }
+.app-files .fi-search { flex: 0 1 230px; min-width: 120px; }
+.app-files .fi-crumbs, .app-files .fi-path { flex: 1 1 160px; min-width: 0; height: var(--ctl); border-radius: var(--r-ctl); background: var(--field); border: 1px solid var(--line); }
+.app-files .fi-crumbs { display: flex; align-items: center; padding: 0 4px; overflow: hidden; cursor: text; }
+.app-files .fi-step { display: flex; align-items: center; flex: 0 1 auto; min-width: 34px; }
+.app-files .fi-step:last-child { flex-shrink: .4; }
+.app-files .fi-crumb { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 6px; border-radius: 4px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.app-files span.fi-crumb { display: flex; }
+.app-files .fi-crumb.is-here { color: var(--ink); font-weight: 600; }
+.app-files button.fi-crumb:hover, .app-files .fi-chev:hover { background: var(--paper-3); color: var(--ink); }
+.app-files .fi-crumb.is-over { background: var(--accent); color: var(--on-accent); }
+.app-files .fi-chev { flex: none; display: grid; place-items: center; width: 18px; height: 26px; border-radius: 4px; color: var(--ink-2); }
+.app-files .fi-path { position: relative; }
+.app-files .fi-path input { width: 100%; height: 100%; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; border-radius: inherit; }
+.app-files .fi-path input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.app-files .fi-hints { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-ctl); box-shadow: var(--shadow-3); }
+.app-files .fi-hints p { margin: 6px 8px; color: var(--bad); }
+.app-files .fi-hints button { display: flex; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border-radius: 4px; text-align: left; }
+.app-files .fi-hints button:hover, .app-files .fi-hints button.is-on { background: var(--accent-soft); }
+.app-files .fi-foot { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px 0 12px; border-top: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: var(--t-13); white-space: nowrap; flex: none; }
+.app-files .fi-zoom { display: flex; align-items: center; gap: 6px; padding-right: 6px; }
+.app-files .fi-zoom input { width: 96px; }
+
+/* places */
+.app-files .rk-split-side { background: var(--paper-2); }
+.app-files .fi-places .is-over { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; }
+.app-files .fi-twig { display: flex; align-items: center; min-height: 30px; border-radius: var(--r-ctl); }
+.app-files .fi-twig:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.app-files .fi-twig.is-active { background: var(--accent-soft); font-weight: 600; }
+.app-files .fi-fold { flex: none; width: 18px; height: 24px; display: grid; place-items: center; color: var(--ink-2); border-radius: 4px; }
+.app-files button.fi-fold:hover { color: var(--ink); background: var(--paper-3); }
+.app-files .fi-twig-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 4px 8px 4px 2px; text-align: left; border-radius: var(--r-ctl); }
+.app-files .fi-twig-main .rk-icon { color: var(--tone-moss); flex: none; }
+.app-files .fi-twig-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-usage { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 10px; border-radius: var(--r-ctl); color: var(--ink-2); text-align: left; font-size: var(--t-13); }
+.app-files .fi-usage:hover { background: var(--paper-3); color: var(--ink); }
+.app-files .fi-usage small { display: block; font-size: var(--t-12); }
+
+/* the stage */
+.app-files .fi-body { position: relative; flex: 1; min-height: 0; display: flex; }
+.app-files .fi-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.app-files .fi-pane { position: relative; flex: 1; min-height: 0; overflow: auto; outline: none; user-select: none; -webkit-user-select: none; }
+.app-files .fi-pane:focus-visible { box-shadow: inset 0 0 0 2px var(--brass); }
+.app-files .fi-pane.is-target { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.app-files .fi-all { position: relative; min-width: 100%; }
+.app-files .fi-none { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: auto; }
+.app-files .fi-none > * { pointer-events: auto; }
+.app-files .fi-none .rk-empty-action { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.app-files .fi-band { position: absolute; z-index: 5; pointer-events: none; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 2px; }
+.fi-banding .app-files { cursor: default; }
+.app-files .fi-head { position: sticky; top: 0; z-index: 4; display: grid; background: var(--paper); border-bottom: 1px solid var(--line); }
+.app-files .fi-th { display: flex; align-items: center; min-width: 0; padding: 0 10px; color: var(--ink-2); font-size: var(--t-13); }
+.app-files .fi-th:first-child { padding-left: 14px; }
+.app-files .fi-th button { display: flex; align-items: center; gap: 4px; height: 100%; margin: 0 -6px; padding: 0 6px; }
+.app-files .fi-th button:hover, .app-files .fi-th.is-on { color: var(--ink); }
+.app-files .fi-th.is-on { font-weight: 600; }
+.app-files .is-end { justify-content: flex-end; text-align: right; }
+.app-files .fi-row { position: absolute; left: 0; right: 0; display: grid; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.app-files .fi-row:hover, .app-files .fi-crow:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-files .fi-row.is-chosen, .app-files .fi-crow.is-chosen { background: var(--accent-soft); }
+.app-files .fi-pane:focus-visible .is-at, .app-files .fi-tile.is-at .fi-grab { outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -2px; }
+.app-files .fi-pane:not(:focus) .fi-tile.is-at .fi-grab { outline: none; }
+.app-files .is-over.fi-row, .app-files .is-over.fi-crow, .app-files .fi-tile.is-over .fi-grab { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.app-files .is-cut { opacity: .5; }
+.app-files .fi-cell { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; color: var(--ink-2); font-size: var(--t-13); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-files .fi-cell > span:not(.fi-grab) { overflow: hidden; text-overflow: ellipsis; }
+.app-files .fi-first { padding-left: 12px; color: var(--ink); font-size: var(--t-14); }
+.app-files .fi-first .fi-grab { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 4px 6px 4px 2px; }
+.app-files .fi-row .fi-grab:has(.fi-rename) { flex: 1; }
+.app-files .fi-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-icon { flex: none; }
+.app-files .fi-thumb { flex: none; object-fit: cover; border-radius: 2px; background: var(--paper-3); }
+.app-files .fi-star { flex: none; color: var(--brass); }
+.app-files .fi-tag { flex: none; max-width: 110px; overflow: hidden; text-overflow: ellipsis; padding: 0 7px; border-radius: 4px; font-style: normal; font-size: var(--t-12); line-height: 19px; color: var(--ink); background: color-mix(in srgb, var(--tone) 20%, var(--paper)); }
+.app-files .fi-tag:empty { width: 9px; height: 9px; padding: 0; border-radius: 3px; background: var(--tone); }
+.app-files .fi-two { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.app-files .fi-two small { color: var(--ink-2); font-size: var(--t-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files mark { background: var(--brass-soft); color: var(--ink); border-radius: 2px; font-weight: 600; }
+.app-files .fi-row.is-small .fi-grab { flex: 1; }
+.app-files .fi-dots { flex: none; width: 36px; height: 44px; display: grid; place-items: center; margin-right: -8px; color: var(--ink-2); border-radius: var(--r-ctl); }
+.app-files .fi-rename { flex: 1; width: 100%; min-width: 120px; padding: 2px 6px; margin: -3px 0 -3px -7px; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--accent); border-radius: 4px; outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); user-select: text; -webkit-user-select: text; }
+
+/* grid */
+.app-files .fi-tile { position: absolute; padding: 4px 6px; }
+.app-files .fi-tile .fi-grab { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px 4px; border-radius: var(--r-ctl); }
+.app-files .fi-tile:hover .fi-grab { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-files .fi-tile.is-chosen .fi-grab { background: var(--accent-soft); }
+.app-files .fi-art { display: grid; place-items: center; flex: none; width: 100%; }
+.app-files .fi-art .fi-thumb { object-fit: contain; background: none; }
+.app-files .fi-tile .fi-name { max-width: 100%; text-align: center; font-size: var(--t-13); line-height: 1.3; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.app-files .fi-tile .fi-rename { flex: none; margin: 0; text-align: center; font-size: var(--t-13); min-width: 0; }
+.app-files .fi-marks { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; align-items: center; }
+
+/* columns */
+.app-files .fi-cols { flex: 1; min-height: 0; display: flex; overflow-x: auto; }
+.app-files .fi-col { flex: 0 0 232px; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.app-files .fi-crow { position: absolute; left: 4px; right: 4px; display: flex; align-items: center; gap: 6px; padding: 0 6px; border-radius: 4px; }
+.app-files .fi-crow .fi-grab { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.app-files .fi-into { flex: none; color: var(--ink-2); }
+.app-files .fi-col:not(.is-live) .fi-crow.is-chosen { background: var(--paper-3); }
+
+/* details */
+.app-files .fi-side { flex: 0 0 268px; min-height: 0; overflow: auto; border-left: 1px solid var(--line); background: var(--paper-2); }
+.app-files .fi-side.is-over { position: absolute; z-index: 20; top: 0; right: 0; bottom: 0; width: min(300px, calc(100% - 40px)); box-shadow: var(--shadow-4); }
+.app-files .fi-veil { position: absolute; z-index: 19; inset: 0; background: var(--veil); }
+.app-files .fi-veil.is-off { display: none; }
+.app-files .fi-details { display: flex; flex-direction: column; gap: 14px; padding: 10px 14px 20px; }
+.app-files .fi-details > .fi-hint { margin: 0; }
+.app-files .fi-details > header { display: flex; align-items: flex-start; gap: 6px; }
+.app-files .fi-details > header h3 { flex: 1; min-width: 0; padding-top: 4px; overflow-wrap: anywhere; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.app-files .fi-peek { position: relative; display: block; width: 100%; height: 170px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-paper); background: var(--paper); text-align: left; }
+.app-files .fi-peek:hover { border-color: var(--accent); }
+.app-files .fi-peek > span { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.app-files .fi-doing { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.app-files .fi-facts { margin: 0; display: grid; gap: 5px; font-size: var(--t-13); }
+.app-files .fi-facts > div { display: grid; grid-template-columns: 82px 1fr; gap: 8px; }
+.app-files .fi-facts dt { color: var(--ink-2); }
+.app-files .fi-facts dd { margin: 0; overflow-wrap: anywhere; }
+.app-files .fi-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-align: left; }
+
+/* previews */
+.app-files .fi-plain, .app-files .fi-sound { flex: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; color: var(--ink-2); }
+.app-files .fi-plain p { margin: 0; }
+.app-files .fi-play { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
+.app-files .fi-play .rk-slider { flex: 1; min-width: 40px; }
+.app-files .fi-play > span { font-size: var(--t-13); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-files .fi-pic { flex: 1; min-height: 0; height: 100%; display: grid; place-items: center; overflow: hidden; position: relative; }
+.app-files .fi-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.app-files .fi-look .fi-pic img { cursor: zoom-in; }
+.app-files .fi-pic.is-full { overflow: auto; }
+.app-files .fi-look .fi-pic.is-full img { max-width: none; max-height: none; cursor: zoom-out; }
+.app-files .fi-dim { position: absolute; left: 10px; bottom: 10px; padding: 2px 8px; border-radius: 4px; background: var(--paper-2); color: var(--ink-2); font-size: var(--t-12); }
+.app-files .fi-film { width: 100%; height: 100%; min-height: 0; background: #000; }
+.app-files .fi-text { margin: 0; padding: 10px 12px; font-size: var(--t-12); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.app-files .fi-text.is-prose { font-family: var(--font-ui); font-size: var(--t-13); }
+.app-files .fi-md { padding: 10px 14px; font-size: var(--t-13); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.app-files .fi-md :is(h1, h2, h3, h4) { margin: .8em 0 .35em; font-size: var(--t-16); }
+.app-files .fi-md > div > :first-child { margin-top: 0; }
+.app-files .fi-md :is(p, ul, ol, pre, blockquote) { margin: 0 0 .7em; }
+.app-files .fi-md :is(ul, ol) { padding-left: 1.4em; list-style: revert; }
+.app-files .fi-md pre { padding: 8px; background: var(--paper-3); border-radius: 4px; white-space: pre-wrap; }
+.app-files .fi-md blockquote { padding-left: 10px; border-left: 3px solid var(--line-2); color: var(--ink-2); }
+.app-files .fi-md-pic { color: var(--ink-2); }
+.app-files .fi-table { overflow: auto; font-size: var(--t-12); }
+.app-files .fi-table table, .app-files .fi-md table { border-collapse: collapse; }
+.app-files .fi-table :is(th, td), .app-files .fi-md :is(th, td) { padding: 4px 9px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: left; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.app-files .fi-table th { background: var(--paper-3); position: sticky; top: 0; }
+.app-files .fi-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.app-files .fi-zip { padding: 10px 12px; font-size: var(--t-13); }
+.app-files .fi-zip p { margin: 0 0 8px; color: var(--ink-2); }
+.app-files :is(.fi-zip, .fi-room, .fi-ups) ul { margin: 0; padding: 0; list-style: none; }
+.app-files .fi-zip li, .app-files .fi-zip li > button { display: flex; align-items: center; gap: 8px; min-height: 28px; width: 100%; min-width: 0; text-align: left; }
+.app-files .fi-zip li > button:hover { color: var(--accent); }
+.app-files .fi-zip li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-zip li small, .app-files .fi-zip li em { color: var(--ink-2); font-style: normal; font-size: var(--t-12); }
+.app-files .fi-pdf { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px; }
+.app-files .fi-pdf canvas { width: 100%; max-width: 860px; background: #fff; box-shadow: var(--shadow-1); }
+.app-files .fi-peek .fi-pdf canvas { max-width: 150px; }
+.app-files .fi-font { padding: 16px; font-size: 26px; line-height: 1.35; overflow: hidden; }
+.app-files .fi-font p { margin: 0 0 .3em; }
+.app-files .fi-look .fi-font { font-size: 54px; padding: 32px; }
+.app-files .fi-look { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--paper); outline: none; }
+.app-files .fi-look > header { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 14px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+.app-files .fi-look > header h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-look > header small { margin-left: 8px; color: var(--ink-2); font-size: var(--t-13); white-space: nowrap; }
+.app-files .fi-look-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.app-files .fi-look-body > :is(.fi-md, .fi-zip) { width: 100%; max-width: 760px; margin: 0 auto; padding: 24px; font-size: var(--t-14); }
+.app-files .fi-look-body > .fi-md :is(h1) { font-size: var(--t-26); }
+.app-files .fi-look-body > .fi-md :is(h2) { font-size: var(--t-20); }
+.app-files .fi-look-body > .fi-text { padding: 20px 24px; font-size: var(--t-13); }
+.app-files .fi-look-body > .fi-table { padding: 0; font-size: var(--t-13); }
+
+/* uploads and room */
+.app-files .fi-ups { flex: none; max-height: 190px; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--paper-2); font-size: var(--t-13); }
+.app-files .fi-ups header { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px 0 12px; }
+.app-files .fi-ups header > span { color: var(--ink-2); }
+.app-files .fi-ups ul { overflow: auto; padding: 0 8px 6px 12px; }
+.app-files .fi-ups li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 40%) auto; align-items: center; gap: 12px; min-height: 32px; }
+.app-files .fi-up-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-ups small { color: var(--ink-2); }
+.app-files .fi-ups .is-bad { color: var(--bad); }
+.app-files .fi-ups .is-good { color: var(--good); margin: 0 8px; }
+.app-files .fi-room p { margin: 0 0 8px; }
+.app-files .fi-room strong { font-size: var(--t-20); font-family: var(--font-slab); }
+.app-files .fi-room-bar { display: flex; gap: 2px; height: 14px; margin-bottom: 10px; border-radius: 3px; overflow: hidden; }
+.app-files .fi-room-bar i { min-width: 3px; }
+.app-files .fi-room li, .app-files .fi-room li > button { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; min-height: 30px; text-align: left; }
+.app-files .fi-room li > button { border-radius: 4px; padding: 0 4px; margin: 0 -4px; width: calc(100% + 8px); }
+.app-files .fi-room li > button:hover { background: var(--paper-3); }
+.app-files .fi-room li > i { width: 11px; height: 11px; border-radius: 3px; }
+.app-files .fi-room li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-files .fi-room li small { color: var(--ink-2); font-size: var(--t-13); }
+.app-files .fi-room li b { min-width: 64px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app-files .fi-room h4 { margin: 14px 0 4px; }
+
+/* what follows the pointer while dragging */
+.app-files.fi-ghost { position: fixed; top: -200px; left: 0; display: block; height: auto; max-width: 240px; width: max-content; container-type: normal; padding: 6px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--accent); color: var(--on-accent); border-radius: var(--r-ctl); font-size: var(--t-13); }
+
+/* narrow windows */
+.app-files.is-narrow .fi-bar:not(.is-second) { flex-wrap: wrap; }
+.app-files.is-narrow .fi-crumbs, .app-files.is-narrow .fi-path { flex: 1 1 120px; }
+.app-files.is-narrow .fi-search { flex: 1 1 100%; }
+.app-files.is-narrow .fi-bar.is-second { flex-wrap: wrap; padding-bottom: 6px; }
