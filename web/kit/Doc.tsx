@@ -177,7 +177,7 @@ export function VersionsPanel({ fileId, onRestored, title = 'Earlier copies', cl
           ))}
         </ul>
       )}
-      {data && !old.length ? <p className="rk-hint">No earlier copies yet. The desk keeps one whenever this file changes.</p> : null}
+      {data && !old.length ? <p className="rk-hint">No earlier copies yet. The desk keeps them as you work, a few minutes apart.</p> : null}
       <Dialog
         open={!!look} onClose={() => setLook(null)} width={640} title={look ? `Copy from ${formatWhen(look.savedAt)}` : ''}
         actions={look ? <><Button onClick={() => setLook(null)}>Close</Button><Button variant="primary" busy={busy === look.rev} onClick={() => bring(look)}>Bring this one back</Button></> : null}

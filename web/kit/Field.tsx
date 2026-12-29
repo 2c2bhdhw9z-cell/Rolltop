@@ -98,7 +98,7 @@ export function TextArea({ value, onChange, label, hideLabel, hint, error, class
     <Field {...p} id={fid}>
       <textarea
         {...aria(p, fid)} {...rest} id={fid} rows={rows} value={value} autoFocus={autoFocus} data-autofocus={autoFocus || undefined}
-        className={cx('rk-textarea', grow && 'is-growing')} style={grow ? { maxHeight: `calc(${maxRows} * 1.45em + 16px)` } : undefined}
+        className={cx('rk-textarea', grow && 'is-growing')} style={grow ? { minHeight: `calc(${rows} * 1.45em + 18px)`, maxHeight: `calc(${maxRows} * 1.45em + 18px)` } : undefined}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           onKeyDown?.(e);

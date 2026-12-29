@@ -26,7 +26,7 @@
   --ink-2: #525C70;
   --line: #D3D9D6;
   --line-2: #84908C;   /* edges of things you can type in or tick */
-  --edge: #B4BEBA;     /* lower edge of a key */
+  --key-edge: #B4BEBA;     /* lower edge of a key */
 
   /* action */
   --accent: #24418E;
@@ -91,7 +91,7 @@
   --ink-2: #A9B2BD;
   --line: #38414A;
   --line-2: #6C7884;
-  --edge: #121619;
+  --key-edge: #121619;
 
   --accent: #9DB5FF;
   --on-accent: #101B3A;
@@ -135,13 +135,13 @@
   --font-ui: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-slab: 'Zilla Slab', 'Rockwell', Georgia, serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', 'Atkinson Hyperlegible Mono', ui-monospace, Consolas, monospace;
-  --t-12: 12px;
-  --t-13: 13px;
-  --t-14: 14px;
-  --t-16: 16px;
-  --t-20: 20px;
-  --t-26: 26px;
-  --t-34: 34px;
+  --t-12: calc(12px * var(--scale, 1));
+  --t-13: calc(13px * var(--scale, 1));
+  --t-14: calc(14px * var(--scale, 1));
+  --t-16: calc(16px * var(--scale, 1));
+  --t-20: calc(20px * var(--scale, 1));
+  --t-26: calc(26px * var(--scale, 1));
+  --t-34: calc(34px * var(--scale, 1));
   --lh: 1.45;
   --lh-tight: 1.2;
 
@@ -162,9 +162,9 @@
   --r-ctl: 5px;
 
   /* control heights; a finger needs more room (below) */
-  --ctl: 36px;
-  --ctl-s: 32px;
-  --row: 36px;
+  --ctl: calc(36px * var(--scale, 1));
+  --ctl-s: calc(32px * var(--scale, 1));
+  --row: calc(36px * var(--scale, 1));
 
   /* motion */
   --fast: 120ms;
@@ -187,7 +187,7 @@
 }
 
 @media (pointer: coarse) {
-  :root { --ctl: 40px; --ctl-s: 40px; --row: 44px; }
+  :root { --ctl: calc(40px * max(1, var(--scale, 1))); --ctl-s: calc(40px * max(1, var(--scale, 1))); --row: calc(44px * max(1, var(--scale, 1))); }
 }
 
 /* ---- base ---- */
@@ -232,6 +232,9 @@
   :root { --fast: 0ms; --mid: 0ms; --slow: 0ms; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+/* Settings, "Stronger lines and text". */
+[data-contrast='more'] { --ink: #0B1120; --ink-2: #2E374A; --line: #8C9894; --line-2: #55615D; --key-edge: #6F7B77; }
+[data-contrast='more'][data-light='lamp'] { --ink: #FFFFFF; --ink-2: #DCE2E8; --line: #7C8894; --line-2: #B4BEC8; --key-edge: #59646F; }
 /* The shell sets this when the user turns motion off in Settings. */
 [data-motion='off'] { --fast: 0ms; --mid: 0ms; --slow: 0ms; }
 [data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
