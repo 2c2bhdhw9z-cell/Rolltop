@@ -200,7 +200,8 @@ const clipboard = new Plugin({
       if (!view.state.selection.empty && view.state.selection instanceof TextSelection && /^(https?:\/\/|mailto:)\S+$/.test(text) && view.state.selection.$from.sameParent(view.state.selection.$to)) { const href = safeHref(text); if (href) { setMark(M.link, { href })(view.state, view.dispatch); return true; } }
       if (/src=["']?data:image/i.test(html)) setTimeout(() => adoptPictures(view), 0); return false;
     },
-    handleDrop(view, e) { const pics = [...((e as DragEvent).dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/')); if (!pics.length) return false; e.preventDefault(); insertPictures(view, pics, view.posAtCoords({ left: (e as DragEvent).clientX, top: (e as DragEvent).clientY })?.pos); return true; },
+    handleDrop(view, e) { const own = (e as DragEvent).dataTransfer?.getData('application/x-rolltop-files'); if (own) { const at = view.posAtCoords({ left: (e as DragEvent).clientX, top: (e as DragEvent).clientY })?.pos; const list = (JSON.parse(own) as FileNode[]).filter((n) => n.mime?.startsWith('image/')); if (!list.length) return false; e.preventDefault(); (async () => { for (const n of list) { const fig = await figureFor(n); if (at !== undefined) view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(Math.min(at, view.state.doc.content.size))))); insertBlock(fig)(view.state, view.dispatch); } })(); return true; }
+      const pics = [...((e as DragEvent).dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/')); if (!pics.length) return false; e.preventDefault(); insertPictures(view, pics, view.posAtCoords({ left: (e as DragEvent).clientX, top: (e as DragEvent).clientY })?.pos); return true; },
   },
 });
 
@@ -272,7 +273,7 @@ export function plugins(h: Hooks): Plugin[] {
     } }),
   ];
 }
-export const makeState = (doc: PMNode, h: Hooks) => EditorState.create({ doc, plugins: plugins(h) });
+export const makeState = (doc: PMNode, h: Hooks, after: () => void) => EditorState.create({ doc, plugins: [...plugins(h), new Plugin({ view: () => ({ update: (v, old) => { if (v.state.doc !== old.doc) after(); } }) })] });
 export const canUndo = (s: EditorState) => undo(s), canRedo = (s: EditorState) => redo(s);
 export { undo, redo, CellSelection, TableMap };
 

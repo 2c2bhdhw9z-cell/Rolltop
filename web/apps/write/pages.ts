@@ -51,7 +51,7 @@ export class Pager {
   private noteHeight(list: { pos: number; text: string; no: number }[]) { if (!list.length) return 0; const key = `${this.sheet.w - this.sheet.mx * 2}|${JSON.stringify(list.map((n) => [n.no, n.text]))}|${this.flow.style.getPropertyValue('--wd-size')}${this.flow.style.getPropertyValue('--wd-body')}`; let h = this.measured.get(key); if (h === undefined) { this.noteList(this.gauge, list); h = Math.ceil(this.hOf(this.gauge)); this.gauge.replaceChildren(); delete this.gauge.dataset.key; if (this.measured.size > 400) this.measured.clear(); this.measured.set(key, h); } return Math.min(h, this.base * 0.6); }
 
   private pages() {
-    const doc = this.view.state.doc; const s = sheetOf(doc); this.sheet = s; this.base = s.h - s.my * 2; this.flow.style.setProperty('--wr-room', `${Math.floor(this.base)}px`); for (const e of [...this.pushed.keys()]) if (!e.isConnected || !this.view.dom.contains(e)) this.pushed.delete(e);
+    const doc = this.view.state.doc; const s = sheetOf(doc); this.sheet = s; this.base = s.h - s.my * 2; this.flow.style.setProperty('--wr-room', `${Math.floor(this.base)}px`); this.flow.style.setProperty('--mx', `${s.mx}px`); for (const e of [...this.pushed.keys()]) if (!e.isConnected || !this.view.dom.contains(e)) this.pushed.delete(e);
     eachContents(this.view, (c) => c.draw()); const notes = footnotes(doc).map((n, i) => ({ ...n, no: i + 1 })); const raised = new Set<number>(); let onPage: (typeof notes)[] = []; this.setFloats();
     for (let round = 0; round < 24; round++) {
       this.grow(); const wantMore: number[] = []; onPage = []; let nth = 0;
