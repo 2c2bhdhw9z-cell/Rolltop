@@ -36,6 +36,7 @@ export class Calc {
     });
     if (fresh) { for (const st of this.states.values()) { st.cellDeps.clear(); st.ranges.clear(); st.byCol.clear(); st.wide.clear(); } for (const st of this.states.values()) for (const n of st.nodes.values()) { this.bind(n); this.markNode(n, null); } }
     else { add.forEach((n) => { this.bind(n); this.markNode(n, null); }); this.spread(changed); }
+    for (const [st, o] of was) if (o && (o.filter?.hide !== st.sheet.filter?.hide || o.hideR !== st.sheet.hideR)) for (const q of this.states.values()) for (const n of q.nodes.values()) if (/\b(SUBTOTAL|AGGREGATE)\(/i.test(n.f)) this.spreadNode(n);
     this.live.forEach((n) => { if (n.state !== 1) this.spreadNode(n); });
     this.run(); this.version++;
   }

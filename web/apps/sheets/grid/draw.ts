@@ -10,7 +10,7 @@ export const MARKS = ['#3A62C4', '#C24E2A', '#1E8A5A', '#8A4B93', '#B07400', '#0
 export interface Theme { dark: boolean; paper: string; paper2: string; paper3: string; ink: string; ink2: string; line: string; line2: string; accent: string; onAccent: string; bad: string; brass: string; ui: string; mono: string; slab: string; scale: number }
 export function readTheme(el: HTMLElement): Theme { const s = getComputedStyle(el); const g = (n: string) => s.getPropertyValue(n).trim(); return { dark: !!el.closest('[data-light="lamp"]'), paper: g('--paper'), paper2: g('--paper-2'), paper3: g('--paper-3'), ink: g('--ink'), ink2: g('--ink-2'), line: g('--line'), line2: g('--line-2'), accent: g('--accent'), onAccent: g('--on-accent'), bad: g('--bad'), brass: g('--brass'), ui: g('--font-ui'), mono: g('--font-mono'), slab: g('--font-slab'), scale: 1 }; }
 export const px = (s: Style) => Math.round(((s.size ?? 10) * 4) / 3);
-export const fontOf = (s: Style, t: Theme) => `${s.i ? 'italic ' : ''}${s.b ? 700 : 400} ${px(s)}px ${s.font === 'mono' ? t.mono : s.font === 'slab' ? t.slab : t.ui}`;
+export const fontOf = (s: Style, t: Theme, lh = '') => `${s.i ? 'italic ' : ''}${s.b ? 700 : 400} ${px(s)}px${lh} ${s.font === 'mono' ? t.mono : s.font === 'slab' ? t.slab : t.ui}`;
 
 let meter: CanvasRenderingContext2D | null = null; const widths = new Map<string, number>();
 export function measure(text: string, font: string): number { const k = font + text; let w = widths.get(k); if (w === undefined) { meter ??= document.createElement('canvas').getContext('2d')!; meter.font = font; w = meter.measureText(text).width; if (widths.size > 20000) widths.clear(); widths.set(k, w); } return w; }
