@@ -49,7 +49,7 @@ export function fromMarkdown(text: string): PMNode {
   const notes = new Map<string, string>(); const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^\[\^([^\]]+)\]:\s*(.+)$/gm, (_, k, t) => { notes.set(k, t); return ''; }); const d = new DOMParser().parseFromString(md.render(body), 'text/html');
   d.querySelectorAll('li').forEach((li) => { const p = li.firstElementChild?.tagName === 'P' ? li.firstElementChild : li; const t = p.firstChild; const m = t?.nodeType === 3 && /^\[([ xX])\]\s+/.exec(t.textContent || ''); if (m) { t!.textContent = t!.textContent!.slice(m[0].length); li.dataset.done = String(m[1] !== ' '); li.parentElement!.dataset.tasks = ''; } });
   d.querySelectorAll('ul[data-tasks] > li:not([data-done])').forEach((li) => { (li as HTMLElement).dataset.done = 'false'; });
-  return fromHtml(d.body.innerHTML.replace(/\[\^([^\]]+)\]/g, (all, k) => (notes.has(k) ? `<sup data-note="${esc(notes.get(k)!)}"></sup>` : all)));
+  return fromHtml(d.body.innerHTML.replace(/\n<\/code><\/pre>/g, '</code></pre>').replace(/\[\^([^\]]+)\]/g, (all, k) => (notes.has(k) ? `<sup data-note="${esc(notes.get(k)!)}"></sup>` : all)));
 }
 export function fromPlain(text: string): PMNode {
   const blocks = text.replace(/\r\n?/g, '\n').trimEnd().split(/\n/); if (!text.trim()) return emptyDoc(); return N.doc.create(null, blocks.map((l) => N.paragraph.create(null, l ? schema.text(l) : null)));

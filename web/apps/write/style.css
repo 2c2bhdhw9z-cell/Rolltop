@@ -47,7 +47,7 @@
 /* ---- frame of the editor ---- */
 .app-write .wr-root { position: relative; height: 100%; display: flex; flex-direction: column; min-width: 0; }
 .app-write .wr-top { display: flex; align-items: center; gap: 4px; padding: 5px 8px 3px; background: var(--paper-2); }
-.app-write .wr-name { flex: 0 1 auto; min-width: 60px; width: 260px; field-sizing: content; max-width: 46%; font-family: var(--font-slab); font-weight: 600; font-size: var(--t-16); height: 30px; padding: 0 7px; border: 1px solid transparent; border-radius: var(--r-ctl); background: none; text-overflow: ellipsis; }
+.app-write .wr-name { flex: 0 1 auto; min-width: 60px; field-sizing: content; max-width: 46%; font-family: var(--font-slab); font-weight: 600; font-size: var(--t-16); height: 30px; padding: 0 7px; border: 1px solid transparent; border-radius: var(--r-ctl); background: none; text-overflow: ellipsis; }
 .app-write .wr-name:hover { border-color: var(--line-2); }
 .app-write .wr-name:focus { background: var(--field); border-color: var(--line-2); }
 .app-write .wr-top .rk-savestate { color: var(--ink-2); font-size: var(--t-12); white-space: nowrap; overflow: hidden; min-width: 0; margin-left: 4px; }
@@ -127,17 +127,17 @@
 .app-write .is-narrow .wr-doc { box-shadow: none; min-height: 100%; }
 .app-write .is-narrow .wr-stage { min-height: 100%; background: var(--sheet); }
 .app-write .is-flow { min-height: 420px; }
-.app-write .is-pages { box-shadow: none; }
+.app-write .is-pages { box-shadow: var(--shadow-2); }
 .app-write .ProseMirror { position: static; outline: none; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 48px; font-variant-ligatures: common-ligatures; counter-reset: fn; }
 .app-write .is-flow .ProseMirror { min-height: 300px; }
 .app-write .wr-floats { display: contents; }
-.app-write .wr-floats i { float: left; pointer-events: none; }
+.app-write .wr-floats i { float: left; clear: both; pointer-events: none; }
 .app-write .wr-floats .strut { width: 0; }
-.app-write .wr-floats .gap { clear: both; width: 100%; }
+.app-write .wr-floats .gap { width: 100%; }
 .app-write .wr-strips { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .app-write .wr-strip, .app-write .wr-band { position: absolute; left: 0; }
 .app-write .wr-strip { background: var(--sheet); }
-.app-write .wr-band { background: var(--blotter); box-shadow: inset 0 7px 8px -7px rgb(var(--shade) / .45); }
+.app-write .wr-band { box-sizing: content-box; border-right: 14px solid var(--blotter); background: var(--blotter); box-shadow: inset 0 7px 8px -7px rgb(var(--shade) / .45); }
 .app-write .wr-running { position: absolute; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 12px; color: var(--s-dim); font-size: 9.5pt; line-height: 1.2; pointer-events: auto; cursor: default; }
 .app-write .is-foot .wr-running { bottom: 0; }
 .app-write .is-head .wr-running { top: 0; }

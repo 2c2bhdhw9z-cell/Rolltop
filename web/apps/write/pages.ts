@@ -74,7 +74,7 @@ export class Pager {
   }
   /** Tables stand outside the flow of lines, so their rows are moved here. */
   private table(w: HTMLElement, more: number[]) {
-    const t = w.querySelector('table')!; const y = this.y(w); const rows = [...t.rows].filter((r) => !r.classList.contains('wr-rowgap')); const gaps = new Map<HTMLElement, number>(); let cur = y;
+    const t = w.querySelector('table')!; const y = this.y(w); const rows = [...t.rows].filter((r) => !r.classList.contains('wr-rowgap')); const gaps = new Map<HTMLElement, number>(); let cur = y; const cols = [...(rows[0]?.cells ?? [])].reduce((a, c) => a + c.colSpan, 0) || 1;
     for (let i = 0; i < rows.length; ) {
       let n = 1; for (let k = 0; k < n && i + k < rows.length; k++) for (const c of rows[i + k].cells) n = Math.max(n, k + c.rowSpan); if (i === 0 && rows[0].cells[0]?.tagName === 'TH' && rows.length > n) n++;
       n = Math.min(n, rows.length - i); let h = 0; for (let k = 0; k < n; k++) h += this.hOf(rows[i + k]); if (h > this.base) { n = 1; h = this.hOf(rows[i]); }
@@ -83,7 +83,7 @@ export class Pager {
       const over = cur + h - (this.end(q) - (this.more[q] || 0)); if (over > 1) more[q] = Math.max(more[q] || 0, over); cur += h; i += n;
     }
     for (const g of w.querySelectorAll<HTMLElement>('.wr-rowgap')) if (!gaps.has(g.nextElementSibling as HTMLElement)) g.remove();
-    gaps.forEach((px, r) => { let g = r.previousElementSibling as HTMLElement | null; if (!g?.classList.contains('wr-rowgap')) { g = el('tr', 'wr-rowgap'); g.contentEditable = 'false'; const c = el('td') as HTMLTableCellElement; c.colSpan = 99; g.append(c); r.before(g); } const c = g.firstElementChild as HTMLElement; if (c.style.height !== `${px}px`) c.style.height = `${px}px`; });
+    gaps.forEach((px, r) => { let g = r.previousElementSibling as HTMLElement | null; if (!g?.classList.contains('wr-rowgap')) { g = el('tr', 'wr-rowgap'); g.contentEditable = 'false'; const c = el('td') as HTMLTableCellElement; g.append(c); r.before(g); } const c = g.firstElementChild as HTMLTableCellElement; if (c.colSpan !== cols) c.colSpan = cols; if (c.style.height !== `${px}px`) c.style.height = `${px}px`; });
     const h = `${Math.ceil(cur - y) + 1}px`; if (w.style.height !== h) w.style.height = h;
   }
   private draw(doc: PMNode, onPage: { pos: number; text: string; no: number }[][]) {

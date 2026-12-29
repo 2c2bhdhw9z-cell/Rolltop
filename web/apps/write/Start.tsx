@@ -25,7 +25,7 @@ export function Start({ win, onOpen }: { win: Win; onOpen: (id: string) => void 
   return (
     <div className="wr-start">
       <section className="wr-models" aria-label="Start a document">
-        <header><h2>Start with</h2><span className="rk-spacer" /><Button size="s" icon="folder-open" busy={busy === 'import'} onClick={async () => take(await os.pickFile({ title: 'Open a text', endings: ['.doc', '.docx', '.md', '.txt', '.html', '.htm'] }))}>Open from the cabinet</Button><Button size="s" icon="upload" onClick={() => input.current?.click()}>{wide ? 'Bring in from this computer' : 'Bring in'}</Button>
+        <header><h2>Start with</h2><span className="rk-spacer" /><Button size="s" icon="folder-open" busy={busy === 'import'} onClick={async () => take(await os.pickFile({ title: 'Open a text', folder: (await files.ensure('/Documents')).id, endings: ['.doc', '.docx', '.md', '.txt', '.html', '.htm'] }))}>Open from the cabinet</Button><Button size="s" icon="upload" onClick={() => input.current?.click()}>{wide ? 'Bring in from this computer' : 'Bring in'}</Button>
           <input ref={input} type="file" hidden accept=".docx,.md,.txt,.html,.htm" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></header>
         <div className="wr-sheets">{TEMPLATES.map((t) => <button key={t.id} type="button" disabled={!!busy} onClick={() => make(t.id)} aria-label={`${t.label}: ${t.hint}`}><Mini code={t.lines} /><strong>{t.label}</strong><small>{t.hint}</small></button>)}</div>
       </section>
