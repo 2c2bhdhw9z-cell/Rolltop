@@ -35,7 +35,7 @@ function makeClient(server, cookie = '') {
       const h = { ...(c.cookie ? { cookie: c.cookie } : {}), ...headers }; let payload; if (body !== undefined) { if (raw) payload = body; else { payload = JSON.stringify(body); h['content-type'] = 'application/json'; } }
       const res = await fetch(`${server.base}/api/${path}`, { method, headers: h, body: payload });
       const set = res.headers.getSetCookie()[0]; if (set) { c.cookie = set.split(';')[0]; if (/=$/.test(c.cookie)) c.cookie = ''; }
-      const buf = Buffer.from(await res.arrayBuffer()); let out = buf; if ((res.headers.get('content-type') || '').startsWith('application/json') && !/\/content|chat\/files|post\/files/.test(path)) try { out = JSON.parse(buf.toString()); } catch {}
+      const buf = Buffer.from(await res.arrayBuffer()); let out = buf; if ((res.headers.get('content-type') || '').startsWith('application/json') && !(method === 'GET' && /\/content|chat\/files|post\/files/.test(path))) try { out = JSON.parse(buf.toString()); } catch {}
       return { status: res.status, body: out, headers: res.headers, buf };
     },
     get: (p, o) => c.call('GET', p, undefined, o), post: (p, b = {}, o) => c.call('POST', p, b, o), put: (p, b = {}, o) => c.call('PUT', p, b, o), patch: (p, b = {}, o) => c.call('PATCH', p, b, o), del: (p, o) => c.call('DELETE', p, undefined, o),

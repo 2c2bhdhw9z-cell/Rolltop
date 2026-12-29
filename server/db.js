@@ -41,8 +41,14 @@ CREATE TABLE IF NOT EXISTS settings (
 `);
 
 const cache = new Map();
+// node:sqlite takes an object in first place as named parameters and shifts all others: never let one from a request through.
+const plain = (a) => { for (const v of a) if (v === undefined || (v !== null && typeof v === 'object' && !ArrayBuffer.isView(v))) throw Object.assign(new TypeError('Only plain values can go into a query.'), { code: 'ERR_INVALID_ARG_TYPE' }); return a; };
 /** Prepared statement, cached by its text. */
-export const q = (sql) => { let s = cache.get(sql); if (!s) { s = db.prepare(sql); cache.set(sql, s); } return s; };
+export const q = (sql) => {
+  let s = cache.get(sql); if (s) return s;
+  const p = db.prepare(sql); s = { get: (...a) => p.get(...plain(a)), all: (...a) => p.all(...plain(a)), run: (...a) => p.run(...plain(a)), iterate: (...a) => p.iterate(...plain(a)) };
+  cache.set(sql, s); return s;
+};
 let depth = 0;
 /** Run fn in a transaction (nested calls join the outer one). fn must be synchronous. */
 export function tx(fn) {

@@ -67,7 +67,7 @@ const server = createServer(async (req, res) => {
     if (out !== undefined) send(200, out);
   } catch (e) {
     if (e instanceof HttpError) return send(e.status, { error: e.code, message: e.message, ...e.extra });
-    if (e?.code === 'ERR_INVALID_ARG_TYPE') return send(400, { error: 'invalid', message: 'Something in the request has the wrong form.' });
+    if (e?.code === 'ERR_INVALID_ARG_TYPE') { console.error(req.method, url.pathname, e.message, String(e.stack).split('\n').slice(2, 5).join(' ')); return send(400, { error: 'invalid', message: 'Something in the request has the wrong form.' }); }
     if (e?.code === 'ECONNRESET' || e?.code === 'ERR_STREAM_PREMATURE_CLOSE') return;
     console.error(req.method, url.pathname, e);
     send(500, { error: 'server', message: 'Something went wrong on the desk’s side. Try again.' });
