@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Avatar, Icon, openMenu } from '@rt/kit';
 import { useMe, useOnline, useSetting, formatTime, formatDay } from '@rt/sdk';
-import { flushAll, request, live } from '../sdk/core';
+import { flushEverywhere, idleFor, request, live, touched } from '../sdk/core';
 import { comboOf } from '../sdk/desk';
 import * as D from './state';
 import { Window } from './Window';
@@ -13,8 +13,8 @@ import { useLook } from './look';
 import { Tour } from './Tour';
 
 let leaving = false;
-export async function lockDesk(setLid: (s: any) => void) { if (leaving) return; leaving = true; setLid('falling'); await flushAll(); await Promise.all([request('POST', '/api/auth/lock', {}).catch(() => {}), new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 620))]); location.replace('/'); }
-export async function signOut() { if (leaving) return; leaving = true; await flushAll(); await request('POST', '/api/auth/logout', {}).catch(() => {}); location.replace('/'); }
+export async function lockDesk(setLid: (s: any) => void) { if (leaving) return; leaving = true; setLid('falling'); await flushEverywhere(); await Promise.all([request('POST', '/api/auth/lock', {}).catch(() => {}), new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 620))]); location.replace('/'); }
+export async function signOut() { if (leaving) return; leaving = true; await flushEverywhere(); await request('POST', '/api/auth/logout', {}).catch(() => {}); location.replace('/'); }
 
 export function Desk({ roll, fresh }: { roll?: boolean; fresh?: boolean }) {
   useLook(); const d = D.useDesk(); const me = useMe(); const online = useOnline(); const [lid, setLid] = useState<'down' | 'up' | 'falling' | 'rising'>(roll ? 'down' : 'up'); const [panel, setPanel] = useState<string | null>(null); const [box, setBox] = useState({ w: 0, h: 0 }); const surf = useRef<HTMLDivElement>(null); const seen = useRef(new Set<string>());
@@ -23,7 +23,7 @@ export function Desk({ roll, fresh }: { roll?: boolean; fresh?: boolean }) {
   useEffect(() => { if (roll) { const a = requestAnimationFrame(() => requestAnimationFrame(() => setLid('rising'))); const t = setTimeout(() => setLid('up'), 760); return () => { cancelAnimationFrame(a); clearTimeout(t); }; } }, []);
   useLayoutEffect(() => { const m = () => { const r = surf.current!.getBoundingClientRect(); D.surface.w = r.width; D.surface.h = r.height; D.surface.narrow = window.innerWidth < 700; setBox({ w: r.width, h: r.height }); }; m(); const o = new ResizeObserver(m); o.observe(surf.current!); return () => o.disconnect(); }, []);
   // Put the desk down by itself after a while without a touch.
-  useEffect(() => { if (!lockAfter) return; let last = Date.now(); const hit = () => { last = Date.now(); }; const ev = ['pointerdown', 'pointermove', 'keydown', 'wheel']; ev.forEach((e) => window.addEventListener(e, hit, { passive: true, capture: true })); const t = setInterval(() => { if (Date.now() - last > lockAfter * 60000) lock(); }, 5000); return () => { ev.forEach((e) => window.removeEventListener(e, hit, { capture: true } as any)); clearInterval(t); }; }, [lockAfter]);
+  useEffect(() => { const ev = ['pointerdown', 'pointermove', 'keydown', 'wheel']; ev.forEach((e) => window.addEventListener(e, touched, { passive: true, capture: true })); const t = lockAfter ? setInterval(() => { if (idleFor() > lockAfter * 60000) lock(); }, 5000) : 0; return () => { ev.forEach((e) => window.removeEventListener(e, touched, { capture: true } as any)); clearInterval(t); }; }, [lockAfter]);
   const f = D.focused(d); const mine = d.wins.filter((w) => w.drawer === d.current); const order = [...d.wins].sort((a, b) => a.z - b.z).map((w) => w.id);
   useEffect(() => { document.title = f ? `${f.title} – Rolltop` : 'Rolltop'; }, [f?.title, f?.id]);
   useEffect(() => { const h = (e: KeyboardEvent) => {

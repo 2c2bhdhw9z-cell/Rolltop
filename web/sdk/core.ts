@@ -71,6 +71,15 @@ export const flushAll = () => Promise.race([Promise.allSettled([...flushers].map
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
 window.addEventListener('pagehide', () => { flushAll(); });
 
+// Tabs of the same browser talk to each other: before the lid goes down every tab saves first.
+const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('rolltop-tabs') : null;
+let lastTouch = Date.now(); let lastTold = 0;
+export const touched = () => { lastTouch = Date.now(); if (lastTouch - lastTold > 5000) { lastTold = lastTouch; tabs?.postMessage({ t: 'touch' }); } };
+export const idleFor = () => Date.now() - lastTouch;
+if (tabs) tabs.onmessage = (e) => { if (e.data?.t === 'touch') lastTouch = Date.now(); else if (e.data?.t === 'save') flushAll().then(() => tabs.postMessage({ t: 'saved' })); };
+/** Saves everything in this tab and gives the other tabs a moment to do the same. */
+export async function flushEverywhere() { tabs?.postMessage({ t: 'save' }); await Promise.all([flushAll(), new Promise((r) => setTimeout(r, tabs ? 350 : 0))]); }
+
 // ---- who is here
 let me: User | null = null; const meSubs = new Set<() => void>();
 export const setMe = (u: User | null) => { me = u; meSubs.forEach((f) => f()); };
