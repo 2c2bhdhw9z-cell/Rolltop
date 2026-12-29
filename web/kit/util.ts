@@ -1,5 +1,5 @@
 // Small helpers shared by the kit.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 
 export type ClassValue = string | false | null | undefined;
 export const cx = (...parts: ClassValue[]) => parts.filter(Boolean).join(' ');
@@ -77,6 +77,15 @@ export function useSize(ref: RefObject<HTMLElement | null>): { width: number; he
     return () => ro.disconnect();
   }, [ref]);
   return size;
+}
+
+const readScale = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1;
+/** The text size chosen in Settings: 1 is normal. */
+export function useScale(): number {
+  return useSyncExternalStore(
+    (tell) => { const mo = new MutationObserver(tell); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] }); return () => mo.disconnect(); },
+    readScale,
+  );
 }
 
 /** True once `on` has been true for `ms`. Keeps spinners from flashing. */

@@ -4,7 +4,7 @@ import {
 } from 'react';
 import { Icon } from './icons';
 import { useCloseSide } from './Layout';
-import { clamp, cx } from './util';
+import { clamp, cx, useScale } from './util';
 
 const OVER = 8;
 
@@ -42,7 +42,7 @@ const idOf = (item: any): string => String(item?.id ?? item);
 
 export interface ListProps<T> {
   items: readonly T[];
-  /** Fixed height of a row in px. Default 36, or 44 for fingers. */
+  /** Fixed height of a row in px at the normal text size; it grows with the text size setting. Default 36, or 44 for fingers. */
   rowHeight?: number;
   render: (item: T, state: { index: number; selected: boolean }) => ReactNode;
   /** Id of the chosen item. */
@@ -66,8 +66,9 @@ export interface ListProps<T> {
 }
 
 /** A long list with rows of one height. It fills its parent, so give the parent a height. */
-export function List<T>({ items, rowHeight = coarse ? 44 : 36, render, selected, onSelect, onOpen, onContextMenu, onDelete, getId = idOf, getText, label, empty, className, style }: ListProps<T>) {
+export function List<T>({ items, rowHeight: given = coarse ? 44 : 36, render, selected, onSelect, onOpen, onContextMenu, onDelete, getId = idOf, getText, label, empty, className, style }: ListProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
+  const rowHeight = Math.round(given * useScale());
   const uid = useId();
   const chosen = selected == null ? -1 : items.findIndex((i) => getId(i) === selected);
   const [own, setOwn] = useState(-1);
@@ -181,10 +182,11 @@ export function sortRows<T>(rows: readonly T[], sort: Sort | null | undefined, g
   });
 }
 
-export function Table<T>({ columns, rows, sort, onSort, onRowOpen, selected, onSelect, onRowContextMenu, onDelete, getId = idOf, rowHeight = coarse ? 44 : 34, label, empty, rowClass, rowProps, className, style }: TableProps<T>) {
+export function Table<T>({ columns, rows, sort, onSort, onRowOpen, selected, onSelect, onRowContextMenu, onDelete, getId = idOf, rowHeight: given = coarse ? 44 : 34, label, empty, rowClass, rowProps, className, style }: TableProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId();
-  const HEAD = coarse ? 44 : 34;
+  const scale = useScale();
+  const rowHeight = Math.round(given * scale), HEAD = Math.round((coarse ? 44 : 34) * scale);
   const v = useVirtual(ref, rows.length, rowHeight, HEAD);
   const [width, setWidth] = useState(0);
   const [at, setAt] = useState(-1);

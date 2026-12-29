@@ -12,4 +12,4 @@ export { Tooltip, tipProps, type TooltipProps } from './Tooltip';
 export { Menu, openMenu, type MenuAction, type MenuHeading, type MenuItem, type MenuItems, type MenuProps } from './Menu';
 export { Popover, Dialog, type PopoverProps, type DialogProps } from './Popover';
 export type { Align, Side } from './layers';
-export { cx, clamp, formatKeys, contrast, readableOn, parseHex, toHex, hexToHsv, hsvToHex, useSize } from './util';
+export { cx, clamp, formatKeys, contrast, readableOn, parseHex, toHex, hexToHsv, hsvToHex, useSize, useScale } from './util';

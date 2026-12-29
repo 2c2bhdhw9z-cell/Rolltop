@@ -102,7 +102,7 @@ Every component takes `className` and `style` where it makes sense, and passes o
 `Dialog {open,onClose,title,children,actions,width?,onSubmit?}`: inside the window, Enter in a one-line field calls `onSubmit`. It does not close on a click outside, so nothing typed is lost. The first field gets the focus; put `data-autofocus` on something else to change that.
 Menus, popovers and dialogs keep their Escape and their keys to themselves: your `useKeys` does not fire.
 
-**Lists.** Both fill their parent, so the parent needs a height (`min-height: 0` in a flex column). Rows need an `id`, or pass `getId`.
+**Lists.** Both fill their parent, so the parent needs a height (`min-height: 0` in a flex column). Rows need an `id`, or pass `getId`. `rowHeight` is meant for the normal text size and grows with the text size setting.
 `List {items,rowHeight?,render(item,{index,selected}),selected?:id,onSelect?(item),onOpen?(item),onContextMenu?(event,item),onDelete?,getText?,label,empty?}`: the arrow keys select, `getText` allows jumping by typing.
 `Table {columns:[{key,label,width?,align?:'end',render?(row),sortable?,hideBelow?,text?}],rows,sort:{key,dir:'asc'|'desc'},onSort,onRowOpen?(row),selected:ids,onSelect?(ids),onRowContextMenu?,onDelete?(ids),rowProps?,label,empty?}`: it does not sort by itself, use `sortRows(rows, sort)`. For grids of your own: `useVirtual(ref, count, rowHeight)`.
 
@@ -110,7 +110,7 @@ Menus, popovers and dialogs keep their Escape and their keys to themselves: your
 
 **Documents.** `SaveState {doc}` `TiesPanel {subject}` `VersionsPanel {fileId,onRestored(node)}`
 
-**Helpers.** `cx(...)` `readableOn(hex)` (text colour for a fill) `toneColour('moss')` `formatKeys('mod+s')` `useSize(ref)`. Colours, spacing (`--s-1`..`--s-16`), type (`--t-12`..`--t-34`), shadows and layers are in `web/kit/tokens.css`: use the variables, never fixed colours, so that lamplight works.
+**Helpers.** `cx(...)` `readableOn(hex)` (text colour for a fill) `toneColour('moss')` `formatKeys('mod+s')` `useSize(ref)`. Colours, spacing (`--s-1`..`--s-16`), type (`--t-12`..`--t-34`), shadows and layers are in `web/kit/tokens.css`: use the variables, never fixed colours, so that lamplight works, and `rem` or `--t-..` for type, so that the text size setting works.
 
 ## Trying your work
 
