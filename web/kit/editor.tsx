@@ -45,7 +45,7 @@ export async function languageFor(nameOrFile: string): Promise<LanguageSupport |
 /* ---- colours: every value is a token, so day, lamplight and the person's own accent all work ---- */
 
 export const editorTheme = EditorView.theme({
-  '&': { color: 'var(--ink)', backgroundColor: 'transparent', fontSize: '14px', height: '100%' },
+  '&': { color: 'var(--ink)', backgroundColor: 'transparent', fontSize: 'var(--t-14)', height: '100%' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.6' },
   '.cm-content': { caretColor: 'var(--ink)', padding: '12px 0' },
@@ -65,7 +65,7 @@ export const editorTheme = EditorView.theme({
   '.cm-panels': { backgroundColor: 'var(--paper-2)', color: 'var(--ink)', fontFamily: 'var(--font-ui)', zIndex: '5' },
   '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },
   '.cm-panels.cm-panels-bottom': { borderTop: '1px solid var(--line)' },
-  '.cm-tooltip': { backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 'var(--r-ctl)', boxShadow: 'var(--shadow-3)', fontFamily: 'var(--font-ui)', fontSize: '14px', zIndex: '8000' },
+  '.cm-tooltip': { backgroundColor: 'var(--paper)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 'var(--r-ctl)', boxShadow: 'var(--shadow-3)', fontFamily: 'var(--font-ui)', fontSize: 'var(--t-14)', zIndex: '8000' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-ui)', maxHeight: '264px', padding: '4px', minWidth: '220px', maxWidth: 'min(420px, 88vw)' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '5px 8px', borderRadius: '3px', lineHeight: '1.35', display: 'flex', alignItems: 'baseline', gap: '10px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--accent-soft)', color: 'var(--ink)', boxShadow: 'inset 2px 0 0 var(--accent)' },

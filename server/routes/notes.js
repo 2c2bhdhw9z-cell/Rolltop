@@ -27,7 +27,7 @@ export default function notes(app) {
   /** { id, name?, parentId? }: renames or moves a note and writes the links to it again. */
   app.post('/api/notes/move', async (ctx) => {
     const b = await ctx.json(); const me = ctx.user.id; const n = F.need(me, b.id); const path = F.pathOf(n); const patch = {};
-    if (b.name !== undefined) patch.name = String(b.name); if (b.parentId !== undefined) patch.parentId = String(b.parentId);
+    if (b.name !== undefined) patch.name = String(b.name); if (b.free) patch.onConflict = 'rename'; if (b.parentId !== undefined) patch.parentId = String(b.parentId);
     if (!Object.keys(patch).length) fail(400, 'nothing', 'Nothing to change.');
     if (!isNote(n) || !inHome(path)) return { node: F.view(F.update(me, n.id, patch, ctx.client)), links: 0, notes: 0 };
     return tx(() => {
