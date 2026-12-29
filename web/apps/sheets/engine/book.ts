@@ -40,8 +40,12 @@ export const eachCell = (s: Sheet, f: (r: number, c: number, cell: Cell) => void
 const has = (x: Cell | undefined) => !!x && (x.v !== undefined || x.f !== undefined);
 export const isFull = has;
 /** The last row and column with content (not only a look), -1 when empty. */
-const usedMemo = new WeakMap<Sheet['cells'], Rect>();
-export function used(s: Sheet): Rect { let u = usedMemo.get(s.cells); if (u) return u; let r2 = -1, c2 = -1; eachCell(s, (r, c, x) => { if (has(x) || x.n) { if (r > r2) r2 = r; if (c > c2) c2 = c; } }); u = { r1: 0, c1: 0, r2, c2 }; usedMemo.set(s.cells, u); return u; }
+const usedChunk = new WeakMap<Chunk, [number, number]>(); const usedMemo = new WeakMap<Sheet['cells'], Rect>();
+export function used(s: Sheet): Rect {
+  let u = usedMemo.get(s.cells); if (u) return u; let r2 = -1, c2 = -1;
+  s.cells.forEach((ch, i) => { if (!ch) return; let e = usedChunk.get(ch); if (!e) { e = [-1, -1]; for (let j = 0; j < ch.length; j++) { const row = ch[j]; if (!row) continue; for (let c = row.length - 1; c >= 0; c--) if (has(row[c]) || row[c]?.n) { e[0] = j; if (c > e[1]) e[1] = c; break; } } usedChunk.set(ch, e); } if (e[0] >= 0) { r2 = i * CH + e[0]; c2 = Math.max(c2, e[1]); } });
+  u = { r1: 0, c1: 0, r2, c2 }; usedMemo.set(s.cells, u); return u;
+}
 export const findSheet = (b: Book, name: string) => b.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase());
 export const styleNo = (s: Sheet, r: number, c: number) => cellAt(s, r, c)?.s ?? s.rowS[r] ?? s.colS[c] ?? 0;
 export const mergeAt = (s: Sheet, r: number, c: number) => { for (const m of s.merges) if (r >= m.r1 && r <= m.r2 && c >= m.c1 && c <= m.c2) return m; return null; };
