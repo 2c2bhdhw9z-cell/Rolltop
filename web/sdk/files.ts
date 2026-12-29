@@ -112,7 +112,7 @@ class DocSession<T> {
     if (this.busy) { await this.busy; if (!this.dirty || this.status === 'conflict') return; }
     if (!this.dirty || this.status === 'conflict' || this.value === undefined) return;
     this.busy = this.write(leaving).finally(() => { this.busy = null; }); await this.busy;
-    if (this.dirty && this.status !== 'conflict' && this.status !== 'error') this.plan();
+    const st = this.status as DocStatus; if (this.dirty && st !== 'conflict' && st !== 'error') this.plan();
     else if (!this.dirty && this.seenRev > this.rev) await this.load(true);
   };
   async write(leaving: boolean) {

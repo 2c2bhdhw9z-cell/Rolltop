@@ -1,0 +1,1 @@
+declare module 'rt:apps' { import type { Manifest, AppProps } from '@rt/sdk'; import type { ComponentType } from 'react'; export const apps: (Manifest & { load: () => Promise<{ default: ComponentType<AppProps> }> })[]; }

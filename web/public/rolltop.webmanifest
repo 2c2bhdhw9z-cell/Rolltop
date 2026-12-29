@@ -1,0 +1,1 @@
+{ "name": "Rolltop", "short_name": "Rolltop", "description": "A desk in the browser", "start_url": "/", "display": "standalone", "background_color": "#1F4A41", "theme_color": "#1F4A41", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
